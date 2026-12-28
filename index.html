@@ -1,0 +1,471 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>BandShift — IELTS Drill Dashboard</title>
+  <style>
+    :root {
+      --bg: #050811;
+      --sidebar: #090e1c;
+      --panel: #0d1426;
+      --panel-2: #111b33;
+      --line: #1c2b4a;
+      --text: #eaf0ff;
+      --muted: #8498bd;
+      --accent: #3b82f6;
+      --accent-soft: rgba(59, 130, 246, 0.14);
+      --ok: #22c55e;
+      --warn: #f59e0b;
+    }
+    * { box-sizing: border-box; font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      display: grid;
+      grid-template-columns: 230px 1fr;
+    }
+    .sidebar {
+      background: var(--sidebar);
+      border-right: 1px solid var(--line);
+      padding: 20px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+    .brand { font-size: 19px; font-weight: 800; padding: 0 10px; }
+    .brand span { color: var(--accent); }
+    .nav { display: flex; flex-direction: column; gap: 6px; }
+    .nav button {
+      all: unset;
+      cursor: pointer;
+      padding: 11px 12px;
+      border-radius: 10px;
+      color: var(--muted);
+      font-size: 14px;
+      font-weight: 600;
+    }
+    .nav button:hover { background: var(--panel); color: var(--text); }
+    .nav button.active {
+      background: var(--accent-soft);
+      color: #60a5fa;
+      border: 1px solid rgba(59, 130, 246, 0.35);
+    }
+    .main { display: flex; flex-direction: column; min-width: 0; }
+    .topbar {
+      border-bottom: 1px solid var(--line);
+      background: rgba(9, 14, 28, 0.85);
+      padding: 14px 22px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+    .band-overall { display: flex; align-items: center; gap: 12px; }
+    .band-badge {
+      background: linear-gradient(135deg, #2563eb, #1d4ed8);
+      padding: 8px 14px;
+      border-radius: 12px;
+      font-weight: 800;
+      font-size: 18px;
+    }
+    .band-meta { font-size: 12px; color: var(--muted); }
+    .band-meta b { display: block; color: var(--text); font-size: 14px; }
+    .criteria-bar { display: flex; gap: 10px; flex-wrap: wrap; }
+    .crit-pill {
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      padding: 7px 12px;
+      font-size: 12px;
+      color: var(--muted);
+    }
+    .crit-pill b { color: var(--text); margin-left: 4px; font-size: 13px; }
+    .content { padding: 22px; max-width: 920px; width: 100%; display: grid; gap: 18px; }
+    .view { display: none; gap: 16px; }
+    .view.active { display: grid; }
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      padding: 20px;
+      display: grid;
+      gap: 14px;
+    }
+    .row { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+    .space { justify-content: space-between; }
+    .btn {
+      background: var(--panel-2);
+      color: var(--text);
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      padding: 10px 15px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .btn.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+    .btn.active { background: var(--accent-soft); border-color: var(--accent); color: #60a5fa; }
+    .btn.ok { background: rgba(34, 197, 94, 0.14); border-color: rgba(34, 197, 94, 0.4); color: #4ade80; }
+    .timer { font-size: 30px; font-weight: 800; color: var(--warn); font-variant-numeric: tabular-nums; }
+    .prompt { font-size: 19px; line-height: 1.5; font-weight: 600; }
+    .muted { color: var(--muted); font-size: 14px; line-height: 1.5; }
+    .answer-box {
+      display: none;
+      background: #081224;
+      border: 1px solid rgba(34, 197, 94, 0.35);
+      border-left: 4px solid var(--ok);
+      border-radius: 10px;
+      padding: 14px;
+      gap: 6px;
+    }
+    .answer-box.show { display: grid; }
+    .target-text { font-size: 16px; color: #dcfce7; font-weight: 600; }
+    .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px; }
+    .stat-box { background: #091020; border: 1px solid var(--line); border-radius: 12px; padding: 14px; }
+    .stat-box span { font-size: 12px; color: var(--muted); }
+    .stat-box b { display: block; font-size: 24px; margin-top: 4px; }
+    .bar-bg { height: 8px; background: #16233d; border-radius: 99px; overflow: hidden; margin-top: 8px; }
+    .bar-fill { height: 100%; background: var(--accent); border-radius: 99px; }
+    input, select, textarea {
+      width: 100%;
+      background: #080f1f;
+      border: 1px solid var(--line);
+      color: var(--text);
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-size: 14px;
+    }
+    label { font-size: 13px; color: var(--muted); display: grid; gap: 6px; }
+    .mistake-item {
+      background: #091020;
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 14px;
+      display: grid;
+      gap: 6px;
+    }
+    .mistake-item.done { opacity: 0.55; }
+    .badge {
+      display: inline-block;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 3px 8px;
+      border-radius: 6px;
+      background: var(--accent-soft);
+      color: #60a5fa;
+      width: fit-content;
+    }
+    @media (max-width: 760px) {
+      body { grid-template-columns: 1fr; }
+      .sidebar { border-right: none; border-bottom: 1px solid var(--line); padding: 12px; gap: 10px; }
+      .nav { flex-direction: row; overflow-x: auto; }
+      .nav button { white-space: nowrap; padding: 8px 12px; }
+      .content { padding: 14px; }
+    }
+  </style>
+</head>
+<body>
+  <aside class="sidebar">
+    <div class="brand">Band<span>Shift</span></div>
+    <nav class="nav">
+      <button class="active" data-tab="drill">⚡ Тренажёр</button>
+      <button data-tab="progress">📈 Мой прогресс</button>
+      <button data-tab="mistakes">🎯 Типичные ошибки</button>
+      <button data-tab="add">➕ Свои карточки</button>
+    </nav>
+  </aside>
+
+  <main class="main">
+    <header class="topbar">
+      <div class="band-overall">
+        <div class="band-badge" id="overallBand">6.0</div>
+        <div class="band-meta">
+          <b>Текущий уровень</b>
+          По твоим критериям IELTS
+        </div>
+      </div>
+      <div class="criteria-bar">
+        <div class="crit-pill">Listening <b id="cL">6.5</b></div>
+        <div class="crit-pill">Speaking <b id="cS">6.5</b></div>
+        <div class="crit-pill">Reading <b id="cR">5.0</b></div>
+        <div class="crit-pill">Writing <b id="cW">5.0</b></div>
+      </div>
+    </header>
+
+    <div class="content">
+      <section id="tab-drill" class="view active">
+        <div class="row space">
+          <div class="row">
+            <button class="btn active" data-mode="speak">Speaking 6.5 → 8</button>
+            <button class="btn" data-mode="read">Reading Trap</button>
+            <button class="btn" data-mode="write">Writing Task 2</button>
+          </div>
+          <span class="muted" id="cardCounter">1 / 8</span>
+        </div>
+
+        <div class="card">
+          <div class="row space">
+            <span class="badge" id="drillTag">SPEAKING DRILL</span>
+            <div class="timer" id="timer">07.0s</div>
+          </div>
+          <div class="prompt" id="promptText"></div>
+          <div class="answer-box" id="answerBox">
+            <div class="target-text" id="targetText"></div>
+            <div class="muted" id="noteText"></div>
+          </div>
+          <div class="row">
+            <button class="btn primary" id="startTimerBtn">Старт таймера</button>
+            <button class="btn" id="revealBtn">Показать разбор</button>
+            <button class="btn ok" id="doneBtn">+1 в зачёт</button>
+            <button class="btn" id="shuffleBtn">Перемешать</button>
+            <button class="btn" id="nextBtn">Следующая →</button>
+          </div>
+        </div>
+      </section>
+
+      <section id="tab-progress" class="view">
+        <div class="grid-3">
+          <div class="stat-box"><span>Всего повторов</span><b id="stReps">0</b></div>
+          <div class="stat-box"><span>Текущая серия</span><b id="stStreak">0</b></div>
+          <div class="stat-box"><span>Цель (Overall)</span><b>7.0+</b></div>
+        </div>
+
+        <div class="card">
+          <b>Обновить мои текущие баллы</b>
+          <div class="grid-3">
+            <label>Listening <input type="number" step="0.5" min="1" max="9" id="inL" /></label>
+            <label>Speaking <input type="number" step="0.5" min="1" max="9" id="inS" /></label>
+            <label>Reading <input type="number" step="0.5" min="1" max="9" id="inR" /></label>
+            <label>Writing <input type="number" step="0.5" min="1" max="9" id="inW" /></label>
+          </div>
+          <div class="row">
+            <button class="btn primary" id="saveScoresBtn">Сохранить баллы</button>
+            <button class="btn" id="exportBtn">Экспорт JSON</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <b>Дистанция до цели 7.0</b>
+          <div>
+            <div class="row space"><span class="muted">Reading (сейчас <span id="pR">5.0</span>)</span><span class="muted">7.0</span></div>
+            <div class="bar-bg"><div class="bar-fill" id="barR"></div></div>
+          </div>
+          <div>
+            <div class="row space"><span class="muted">Writing (сейчас <span id="pW">5.0</span>)</span><span class="muted">7.0</span></div>
+            <div class="bar-bg"><div class="bar-fill" id="barW"></div></div>
+          </div>
+        </div>
+      </section>
+
+      <section id="tab-mistakes" class="view">
+        <div class="card">
+          <b>Типичные ошибки, которые режут балл</b>
+          <div id="mistakesList" style="display: grid; gap: 10px;"></div>
+        </div>
+      </section>
+
+      <section id="tab-add" class="view">
+        <div class="card">
+          <b>Добавить свою карточку в тренажёр</b>
+          <label>Раздел
+            <select id="newMode">
+              <option value="speak">Speaking 6.5 → 8</option>
+              <option value="read">Reading Trap</option>
+              <option value="write">Writing Task 2</option>
+            </select>
+          </label>
+          <label>Вопрос / слабая фраза / текст с ловушкой
+            <textarea id="newPrompt" rows="2"></textarea>
+          </label>
+          <label>Сильный ответ / апгрейд
+            <textarea id="newTarget" rows="2"></textarea>
+          </label>
+          <label>Короткий разбор
+            <input id="newNote" />
+          </label>
+          <div class="row">
+            <button class="btn primary" id="addCardBtn">Сохранить в тренажёр</button>
+          </div>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <script>
+    const BASE_CARDS = {
+      speak: [
+        { prompt: "Скажи вслух: «Я не уверен, что это сработает в долгосрок».", target: "I’m skeptical that this will hold up over the long haul.", note: "Вместо 'not sure it will work long term' — плотная коллокация." },
+        { prompt: "Скажи вслух: «Главная проблема в том, что люди откладывают».", target: "The core issue is chronic procrastination rather than lack of skill.", note: "Контраст через rather than усиливает связность." },
+        { prompt: "Скажи вслух: «С другой стороны, это экономит кучу времени».", target: "On the flip side, it saves a considerable amount of time.", note: "Живая замена 'On the other hand' + 'a lot of'." },
+        { prompt: "Скажи вслух: «Честно говоря, это зависит от ситуации».", target: "To be fair, it really comes down to context.", note: "Естественная формула для Part 3." },
+        { prompt: "Скажи вслух: «Я бы не сказал, что это прямо обязательно».", target: "I wouldn’t say it’s strictly necessary.", note: "Аккуратное смягчение тезиса." },
+        { prompt: "Скажи вслух: «В большинстве случаев это даёт быстрый эффект».", target: "More often than not, it yields quick returns.", note: "Сильная идиоматичная связка." },
+        { prompt: "Скажи вслух: «Это звучит логично, но на практике иначе».", target: "That sounds plausible in theory, yet it plays out differently.", note: "Контраст теории и практики." },
+        { prompt: "Скажи вслух: «Я заметил тренд в последние годы».", target: "There’s been a noticeable shift over the past few years.", note: "Уходим от плоского 'I saw a trend'." }
+      ],
+      read: [
+        { prompt: "Текст: «Early trials showed modest gains, though later cohorts plateaued.» Вопрос: метод доказал высокую эффективность для всех групп.", target: "FALSE — скромные результаты и плато, а не универсальный успех.", note: "Ловушка на абсолютизации ('всех', 'высокую')." },
+        { prompt: "Текст: «Funding doubled in 2024; staffing figures were omitted.» Вопрос: число сотрудников выросло вдвое.", target: "NOT GIVEN — данных по штату нет, подмена метрики.", note: "Бюджет != персонал." },
+        { prompt: "Текст: «Few artisans still practice hand-weaving commercially.» Вопрос: ручное ткачество полностью исчезло.", target: "FALSE — 'few' не равно 'zero'.", note: "Проверяй квантификаторы." },
+        { prompt: "Текст: «The report sparked debate among urban planners.» Вопрос: градостроители единогласно поддержали проект.", target: "FALSE — дебаты означают разногласия.", note: "Противоречие факту." },
+        { prompt: "Текст: «Researchers noted correlation, not causation.» Вопрос: доказано, что фактор А вызывает Б.", target: "FALSE — корреляция не доказывает причину.", note: "Классическая академическая ловушка." },
+        { prompt: "Текст: «Archive access requires prior clearance.» Вопрос: доступ в архив стоит дорого.", target: "NOT GIVEN — про цену ничего не сказано.", note: "Не додумывай детали." }
+      ],
+      write: [
+        { prompt: "Апгрейдь: «Many people think technology is bad for kids.»", target: "A growing number of critics argue that excessive screen time adversely affects children’s development.", note: "Убираем 'many people' и 'bad'." },
+        { prompt: "Апгрейдь: «This problem is very big and we must fix it.»", target: "This pressing issue warrants immediate policy intervention.", note: "Академическая подача без воды." },
+        { prompt: "Апгрейдь: «Remote work has good and bad sides.»", target: "Remote work presents clear trade-offs between autonomy and team cohesion.", note: "Точное слово trade-offs вместо 'good and bad sides'." },
+        { prompt: "Апгрейдь: «Governments should spend more money on health.»", target: "Public authorities should prioritize healthcare funding over short-term subsidies.", note: "Сравнение приоритетов поднимает Task Response." },
+        { prompt: "Апгрейдь: «People don’t read books anymore.»", target: "Print readership has declined markedly amid shorter digital formats.", note: "Конкретика вместо 'anymore'." },
+        { prompt: "Апгрейдь: «In conclusion, I think we need balance.»", target: "Ultimately, a sustainable outcome depends on striking a pragmatic balance.", note: "Сильный финал абзаца." }
+      ]
+    };
+
+    const MISTAKES = [
+      { id: "m1", tag: "READING", title: "Абсолютные слова (all, always, only, never)", fix: "Если в вопросе жёсткое слово, а в тексте мягкое — чаще всего FALSE." },
+      { id: "m2", tag: "WRITING", title: "Повтор базовых слов (bad, good, big, problem)", fix: "Заменяй на trade-offs, adversely affect, pressing issue, viable." },
+      { id: "m3", tag: "SPEAKING", title: "Плоские связки (and, but, because)", fix: "Используй that being said, more often than not, rather than." },
+      { id: "m4", tag: "READING", title: "Путаница между FALSE и NOT GIVEN", fix: "FALSE противоречит тексту; NOT GIVEN — данных вообще нет." }
+    ];
+
+    const storeKey = "bandshift_v3";
+    const state = JSON.parse(localStorage.getItem(storeKey) || JSON.stringify({
+      reps: 0,
+      streak: 0,
+      scores: { L: 6.5, S: 6.5, R: 5.0, W: 5.0 },
+      customCards: { speak: [], read: [], write: [] },
+      fixedMistakes: []
+    }));
+
+    const save = () => localStorage.setItem(storeKey, JSON.stringify(state));
+    const $ = (id) => document.getElementById(id);
+    const roundIELTS = (v) => Math.round(v * 2) / 2;
+
+    const syncUI = () => {
+      const { L, S, R, W } = state.scores;
+      $("overallBand").textContent = roundIELTS((L + S + R + W) / 4).toFixed(1);
+      $("cL").textContent = L.toFixed(1); $("cS").textContent = S.toFixed(1);
+      $("cR").textContent = R.toFixed(1); $("cW").textContent = W.toFixed(1);
+      $("inL").value = L; $("inS").value = S; $("inR").value = R; $("inW").value = W;
+      $("stReps").textContent = state.reps; $("stStreak").textContent = state.streak;
+      $("pR").textContent = R.toFixed(1); $("pW").textContent = W.toFixed(1);
+      $("barR").style.width = Math.min(100, (R / 7) * 100) + "%";
+      $("barW").style.width = Math.min(100, (W / 7) * 100) + "%";
+      save();
+    };
+
+    document.querySelectorAll(".nav button").forEach((btn) => {
+      btn.onclick = () => {
+        document.querySelectorAll(".nav button").forEach((b) => b.classList.remove("active"));
+        document.querySelectorAll(".view").forEach((v) => v.classList.remove("active"));
+        btn.classList.add("active");
+        $("tab-" + btn.dataset.tab).classList.add("active");
+      };
+    });
+
+    let mode = "speak", idx = 0, timerId = null, left = 7.0;
+    let decks = {
+      speak: [...BASE_CARDS.speak, ...(state.customCards.speak || [])],
+      read: [...BASE_CARDS.read, ...(state.customCards.read || [])],
+      write: [...BASE_CARDS.write, ...(state.customCards.write || [])]
+    };
+
+    const renderCard = () => {
+      clearInterval(timerId);
+      left = mode === "speak" ? 7.0 : 9.0;
+      $("timer").textContent = left.toFixed(1) + "s";
+      const pool = decks[mode];
+      const item = pool[idx % pool.length];
+      $("cardCounter").textContent = `${(idx % pool.length) + 1} / ${pool.length}`;
+      $("drillTag").textContent = mode === "speak" ? "SPEAKING DRILL" : mode === "read" ? "READING TRAP" : "WRITING TASK 2";
+      $("promptText").textContent = item.prompt;
+      $("targetText").textContent = item.target;
+      $("noteText").textContent = item.note;
+      $("answerBox").classList.remove("show");
+    };
+
+    document.querySelectorAll("[data-mode]").forEach((btn) => {
+      btn.onclick = () => {
+        document.querySelectorAll("[data-mode]").forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        mode = btn.dataset.mode;
+        idx = 0;
+        renderCard();
+      };
+    });
+
+    $("startTimerBtn").onclick = () => {
+      clearInterval(timerId);
+      const t0 = performance.now();
+      const startLeft = left;
+      timerId = setInterval(() => {
+        left = Math.max(0, startLeft - (performance.now() - t0) / 1000);
+        $("timer").textContent = left.toFixed(1) + "s";
+        if (left <= 0) { clearInterval(timerId); $("answerBox").classList.add("show"); }
+      }, 50);
+    };
+    $("revealBtn").onclick = () => $("answerBox").classList.toggle("show");
+    $("doneBtn").onclick = () => { state.reps += 1; state.streak += 1; syncUI(); };
+    $("shuffleBtn").onclick = () => {
+      decks[mode].sort(() => Math.random() - 0.5);
+      idx = 0;
+      renderCard();
+    };
+    $("nextBtn").onclick = () => { idx += 1; renderCard(); };
+
+    $("saveScoresBtn").onclick = () => {
+      state.scores = {
+        L: parseFloat($("inL").value) || 6.5,
+        S: parseFloat($("inS").value) || 6.5,
+        R: parseFloat($("inR").value) || 5.0,
+        W: parseFloat($("inW").value) || 5.0
+      };
+      syncUI();
+    };
+
+    $("exportBtn").onclick = () => {
+      const blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = "bandshift-progress.json";
+      a.click();
+    };
+
+    const renderMistakes = () => {
+      const box = $("mistakesList");
+      box.innerHTML = "";
+      MISTAKES.forEach((m) => {
+        const done = state.fixedMistakes.includes(m.id);
+        const div = document.createElement("div");
+        div.className = "mistake-item" + (done ? " done" : "");
+        div.innerHTML = `<div class="row space"><span class="badge">${m.tag}</span><button class="btn ${done ? "ok" : ""}" style="padding:5px 10px;font-size:12px;">${done ? "Отработано ✓" : "Отметить"}</button></div><b>${m.title}</b><span class="muted">${m.fix}</span>`;
+        div.querySelector("button").onclick = () => {
+          state.fixedMistakes = done ? state.fixedMistakes.filter((x) => x !== m.id) : [...state.fixedMistakes, m.id];
+          save(); renderMistakes();
+        };
+        box.appendChild(div);
+      });
+    };
+
+    $("addCardBtn").onclick = () => {
+      const m = $("newMode").value, p = $("newPrompt").value.trim(), t = $("newTarget").value.trim();
+      const n = $("newNote").value.trim() || "Своя карточка";
+      if (!p || !t) return;
+      const card = { prompt: p, target: t, note: n };
+      state.customCards[m].push(card);
+      decks[m].push(card);
+      $("newPrompt").value = ""; $("newTarget").value = ""; $("newNote").value = "";
+      save();
+      if (mode === m) renderCard();
+    };
+
+    syncUI();
+    renderCard();
+    renderMistakes();
+  </script>
+</body>
+</html>
