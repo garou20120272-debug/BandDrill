@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>BandShift — Studio v8</title>
+  <title>BandShift — Studio v9</title>
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23101a20'/%3E%3Cpath d='M18 42V22h14c6 0 10 3.5 10 8.5 0 4.2-2.7 7-6.8 8l7.3 11.5h-9.2l-6-10.2H26V42h-8zm8-17v7.5h5.8c2.6 0 4.2-1.3 4.2-3.7 0-2.5-1.6-3.8-4.2-3.8H26z' fill='%2334d399'/%3E%3C/svg%3E" />
   <style>
     :root {
@@ -211,7 +211,6 @@
       </div>
     </header>
 
-    <!-- STATS -->
     <section id="view-stats" class="view active">
       <article class="card">
         <div class="top">
@@ -228,7 +227,6 @@
       </article>
     </section>
 
-    <!-- LISTENING SECTIONS 1-4 -->
     <section id="view-listening" class="view">
       <article class="card">
         <div class="top">
@@ -263,7 +261,6 @@
       </article>
     </section>
 
-    <!-- READING ACADEMIC -->
     <section id="view-reading" class="view">
       <article class="card">
         <div class="top">
@@ -287,7 +284,6 @@
       </article>
     </section>
 
-    <!-- SPEAKING WITH LIVE STRICT CHECK -->
     <section id="view-speaking" class="view">
       <article class="card">
         <div class="top">
@@ -331,7 +327,6 @@
       </article>
     </section>
 
-    <!-- TASK 1 WITH STRICT LIVE CHECK -->
     <section id="view-task1" class="view">
       <article class="card">
         <div class="top">
@@ -359,7 +354,6 @@
       </article>
     </section>
 
-    <!-- TASK 2 WITH STRICT LIVE CHECK -->
     <section id="view-task2" class="view">
       <article class="card">
         <div class="top">
@@ -489,7 +483,7 @@
   <script>
     "use strict";
     const $ = (id) => document.getElementById(id);
-    const STORE = "bandshift_studio_v8";
+    const STORE = "bandshift_studio_v9";
     const today = () => new Date().toISOString().slice(0, 10);
     const esc = (s) => String(s ?? "").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
 
@@ -688,7 +682,6 @@
     };
     const touchStreak = () => { const t = today(); if (state.lastDay !== t) { state.streak = state.lastDay ? state.streak + 1 : 1; state.lastDay = t; } };
 
-    // Speech queue for Listening sections
     let speechTimer = null, isPlayingLs = false;
     const stopLsSpeech = () => {
       isPlayingLs = false;
@@ -738,8 +731,7 @@
       container.innerHTML = questions.map((q, qi) => {
         const inputType = q.type === "multi" ? "checkbox" : "radio";
         return `<div class="q-card"><b>${esc(q.q)}</b><div class="opts">${q.opts.map((opt) => {
-          const val = opt.slice(0, 1);
-          const idVal = q.type === "tfng" ? opt : val;
+          const idVal = q.type === "tfng" ? opt : opt.slice(0, 1);
           return `<label class="opt"><input type="${inputType}" name="${prefix}_q${qi}" value="${esc(idVal)}" /><span>${esc(opt)}</span></label>`;
         }).join("")}</div></div>`;
       }).join("");
@@ -853,7 +845,6 @@
       if (view === "vocab") renderVocab(); if (view === "packs") renderPacks(); if (view === "rules") renderRules(); if (view === "journal") renderJournal();
     }));
 
-    // Listening events
     $("lsPlay").onclick = () => playLsTurns(LISTENING_SETS[lsIdx % LISTENING_SETS.length].turns, Number($("lsRate").value) || 1);
     $("lsStop").onclick = stopLsSpeech;
     $("lsScriptBtn").onclick = () => $("lsScriptDrawer").classList.toggle("open");
@@ -868,7 +859,6 @@
       $("lsRep").style.display = "grid"; $("lsRep").innerHTML = `<b>Результат: ${res.ok} / ${res.total}</b> · Ключи: ${esc(s.questions.map((q) => q.ans.join(",")).join(" | "))}`;
     };
 
-    // Reading events
     $("rdHintBtn").onclick = () => $("rdHintDrawer").classList.toggle("open");
     $("rdPrev").onclick = () => { rdIdx = (rdIdx - 1 + READING_SETS.length) % READING_SETS.length; renderSubTabs(); renderRd(); };
     $("rdNext").onclick = () => { rdIdx = (rdIdx + 1) % READING_SETS.length; renderSubTabs(); renderRd(); };
@@ -881,12 +871,10 @@
       $("rdRep").style.display = "grid"; $("rdRep").innerHTML = `<b>Результат: ${res.ok} / ${res.total}</b> · Ключи: ${esc(s.questions.map((q) => q.ans.join(",")).join(" | "))}`;
     };
 
-    // Live audit inputs
     $("spArea").oninput = () => { const a = auditText($("spArea").value, 0, false); $("spWords").textContent = String(a.wc); renderAuditStrip($("spAudit"), a); };
     $("t1Area").oninput = () => { const a = auditText($("t1Area").value, 150, true); $("w1").textContent = String(a.wc); $("s1").textContent = a.wc ? `${a.score}` : "—"; renderAuditStrip($("t1Audit"), a); };
     $("t2Area").oninput = () => { const a = auditText($("t2Area").value, 250, true); $("w2").textContent = String(a.wc); $("s2").textContent = a.wc ? `${a.score}` : "—"; renderAuditStrip($("t2Audit"), a); };
 
-    // Mic + Deck
     const bars = Array.from({ length: 24 }, () => { const el = document.createElement("div"); el.className = "bar"; $("bars").appendChild(el); return el; });
     const audio = new Audio(); let audioUrl = "", rec = null, chunks = [], recog = null, ctx = null, raf = null, t0 = 0;
     const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
@@ -953,7 +941,7 @@
     document.querySelectorAll("#pTabs button").forEach((b) => (b.onclick = () => { pTab = b.dataset.p; document.querySelectorAll("#pTabs button").forEach((x) => x.classList.toggle("primary", x === b)); renderPacks(); }));
 
     $("clrLogs").onclick = () => { state.logs = []; save(); renderJournal(); };
-    $("expBtn").onclick = () => { const url = URL.createObjectURL(new Blob([JSON.stringify(state, null, 2)], { type: "application/json" })); const a = document.createElement("a"); a.href = url; a.download = "bandshift-v8-backup.json"; a.click(); setTimeout(() => URL.revokeObjectURL(url), 1000); };
+    $("expBtn").onclick = () => { const url = URL.createObjectURL(new Blob([JSON.stringify(state, null, 2)], { type: "application/json" })); const a = document.createElement("a"); a.href = url; a.download = "bandshift-v9-backup.json"; a.click(); setTimeout(() => URL.revokeObjectURL(url), 1000); };
     $("impBtn").onclick = () => $("impFile").click();
     $("impFile").onchange = (e) => {
       const f = e.target.files?.[0]; if (!f) return;
@@ -969,19 +957,49 @@
     };
 
     async function callProvider(prompt) {
+      const key = String(state.ai.key || "").trim();
+      if (!key) throw new Error("Ключ пустой — вставь его во вкладке AI-ключ.");
+
       if (state.ai.provider === "openai") {
-        const r = await fetch("https://api.openai.com/v1/chat/completions", { method: "POST", headers: { "Content-Type": "application/json", Authorization: `Bearer ${state.ai.key}` }, body: JSON.stringify({ model: "gpt-4o-mini", messages: [{ role: "user", content: prompt }] }) });
-        return (await r.json())?.choices?.[0]?.message?.content || "";
+        const r = await fetch("https://api.openai.com/v1/chat/completions", {
+          method: "POST",
+          headers: { "Content-Type": "application/json", Authorization: `Bearer ${key}` },
+          body: JSON.stringify({ model: "gpt-4o-mini", messages: [{ role: "user", content: prompt }] })
+        });
+        const data = await r.json().catch(() => ({}));
+        if (!r.ok) throw new Error(`OpenAI ${r.status}: ${data?.error?.message || "запрос отклонён"}`);
+        const out = data?.choices?.[0]?.message?.content;
+        if (!out) throw new Error("OpenAI вернул пустой ответ.");
+        return out;
       }
-      const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(state.ai.key)}`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ contents: [{ parts: [{ text: prompt }] }] }) });
-      return (await r.json())?.candidates?.[0]?.content?.parts?.[0]?.text || "";
+
+      const r = await fetch(
+        `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(key)}`,
+        {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ contents: [{ parts: [{ text: prompt }] }] })
+        }
+      );
+      const data = await r.json().catch(() => ({}));
+      if (!r.ok) throw new Error(`Gemini ${r.status}: ${data?.error?.message || "запрос отклонён"}`);
+      const parts = data?.candidates?.[0]?.content?.parts || [];
+      const out = parts.map((p) => p?.text || "").join("").trim();
+      if (!out) throw new Error("Gemini вернул пустой ответ (проверь лимиты/безопасность).");
+      return out;
     }
+
     const askAi = async (text, sec, el) => {
       const clean = String(text || "").trim(); if (!clean) return;
       if (!state.ai.key) { el.style.display = "grid"; el.innerHTML = `<div class="muted">Добавь ключ во вкладке «AI-ключ».</div>`; return; }
       el.style.display = "grid"; el.innerHTML = `<div class="muted">AI проверяет...</div>`;
-      try { const reply = await callProvider(`Жёсткий репетитор IELTS (${sec}): ошибки + исправленный вариант.`); touchStreak(); state.logs.unshift({ type: `AI·${sec}`, text: clean.slice(0,160), note: reply.slice(0,200), at: new Date().toLocaleTimeString().slice(0,5) }); save(); el.innerHTML = `<div style="color:var(--cyan);white-space:pre-line;">${esc(reply)}</div>`; }
-      catch { el.innerHTML = `<div class="muted">Ошибка AI.</div>`; }
+      try {
+        const reply = await callProvider(`Жёсткий репетитор IELTS (${sec}): ошибки + исправленный вариант. Текст: ${clean}`);
+        touchStreak(); state.logs.unshift({ type: `AI·${sec}`, text: clean.slice(0,160), note: reply.slice(0,200), at: new Date().toLocaleTimeString().slice(0,5) }); save();
+        el.innerHTML = `<div style="color:var(--cyan);white-space:pre-line;">${esc(reply)}</div>`;
+      } catch (err) {
+        el.innerHTML = `<div class="muted">${esc(err?.message || "Ошибка AI.")}</div>`;
+      }
     };
     $("lsAi").onclick = () => askAi(LISTENING_SETS[lsIdx%LISTENING_SETS.length].script, "Listening", $("lsRep"));
     $("rdAi").onclick = () => askAi(READING_SETS[rdIdx%READING_SETS.length].paras.join(" "), "Reading", $("rdRep"));
@@ -1002,8 +1020,12 @@
       if (!state.ai.key) { state.aiChat.push({ role: "a", text: "Добавь ключ во вкладке «AI-ключ»." }); save(); paintChat(); return; }
       const ctx = view === "task2" ? $("t2Area").value : view === "task1" ? $("t1Area").value : view === "speaking" ? $("spArea").value : view === "reading" ? READING_SETS[rdIdx%READING_SETS.length].paras.join(" ") : LISTENING_SETS[lsIdx%LISTENING_SETS.length].script;
       const hist = state.aiChat.slice(-8).map((m) => `${m.role==="u"?"User":"AI"}: ${m.text}`).join("\n");
-      try { const reply = await callProvider(`Короткий разбор IELTS. Раздел: ${view}. Контекст: ${ctx.slice(0,800)}\n${hist}\nВопрос: ${text}`); state.aiChat.push({ role: "a", text: reply || "Пусто." }); }
-      catch { state.aiChat.push({ role: "a", text: "Ошибка запроса." }); }
+      try {
+        const reply = await callProvider(`Короткий разбор IELTS. Раздел: ${view}. Контекст: ${ctx.slice(0,800)}\n${hist}\nВопрос: ${text}`);
+        state.aiChat.push({ role: "a", text: reply || "Пусто." });
+      } catch (err) {
+        state.aiChat.push({ role: "a", text: err?.message || "Ошибка запроса." });
+      }
       state.aiChat = state.aiChat.slice(-40); save(); paintChat();
     };
     $("aiFab").onclick = () => { syncAiFab(); paintChat(); $("aiDrawer").classList.toggle("open"); };
