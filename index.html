@@ -3,79 +3,103 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>BandShift — Studio v6</title>
+  <title>BandShift — Studio v8</title>
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23101a20'/%3E%3Cpath d='M18 42V22h14c6 0 10 3.5 10 8.5 0 4.2-2.7 7-6.8 8l7.3 11.5h-9.2l-6-10.2H26V42h-8zm8-17v7.5h5.8c2.6 0 4.2-1.3 4.2-3.7 0-2.5-1.6-3.8-4.2-3.8H26z' fill='%2334d399'/%3E%3C/svg%3E" />
   <style>
     :root {
       --bg: #070a0d; --surface: #0d1318; --surface-2: #131c23;
       --line: rgba(255,255,255,0.08); --glow: rgba(52,211,153,0.34);
-      --text: #eef4f7; --muted: #8496a3; --accent: #34d399; --ink: #042016;
-      --cyan: #22d3ee; --bad: #f87171; --amber: #fb923c; --ease: cubic-bezier(0.22,1,0.36,1);
+      --text: #eef4f7; --muted: #8b9eab; --accent: #34d399; --ink: #042016;
+      --cyan: #22d3ee; --bad: #f87171; --warn: #fbbf24; --ease: cubic-bezier(0.22,1,0.36,1);
     }
     * { box-sizing: border-box; margin: 0; padding: 0; }
     body {
-      min-height: 100vh; color: var(--text); font-family: Inter, system-ui, sans-serif;
+      min-height: 100vh; color: var(--text); font-family: Inter, system-ui, -apple-system, sans-serif;
       background: radial-gradient(780px 420px at 14% -8%, rgba(52,211,153,0.14), transparent 62%),
         radial-gradient(640px 380px at 90% 4%, rgba(251,146,60,0.08), transparent 58%), var(--bg);
       display: grid; grid-template-columns: 228px 1fr;
     }
     .rail {
-      background: rgba(10,15,19,0.88); backdrop-filter: blur(14px);
-      border-right: 1px solid var(--line); padding: 20px 14px;
-      display: flex; flex-direction: column; gap: 18px; position: sticky; top: 0; height: 100vh;
+      background: rgba(10,15,19,0.92); backdrop-filter: blur(14px);
+      border-right: 1px solid var(--line); padding: 18px 14px;
+      display: flex; flex-direction: column; gap: 16px; position: sticky; top: 0; height: 100vh;
     }
     .brand { display: flex; align-items: center; gap: 10px; padding: 0 8px; font-weight: 800; font-size: 18px; }
     .brand svg { width: 26px; height: 26px; flex: 0 0 auto; }
     .nav { display: flex; flex-direction: column; gap: 4px; }
     .nav button {
       all: unset; cursor: pointer; padding: 9px 12px; border-radius: 10px;
-      color: var(--muted); font-size: 13.5px; font-weight: 500; transition: 0.18s var(--ease);
+      color: var(--muted); font-size: 13.5px; font-weight: 500; transition: 0.16s var(--ease);
     }
-    .nav button:hover { color: var(--text); background: rgba(255,255,255,0.04); transform: translateX(3px); }
+    .nav button:hover { color: var(--text); background: rgba(255,255,255,0.04); }
     .nav button.active { color: var(--text); background: linear-gradient(90deg, rgba(52,211,153,0.16), rgba(34,211,238,0.05)); border: 1px solid var(--glow); }
-    .main { padding: 22px 26px; max-width: 1060px; width: 100%; display: grid; gap: 14px; align-content: start; min-width: 0; }
+    .main { padding: 20px 24px 88px; max-width: 1080px; width: 100%; display: grid; gap: 14px; align-content: start; min-width: 0; }
 
     .lvl-bar {
       background: linear-gradient(135deg, rgba(19,28,35,0.92), rgba(10,16,21,0.96));
-      border: 1px solid var(--glow); border-radius: 18px; padding: 16px 20px; display: grid; gap: 10px;
+      border: 1px solid var(--glow); border-radius: 18px; padding: 15px 18px; display: grid; gap: 10px;
     }
-    .lvl-head { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
-    .lvl-badges { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; font-size: 13px; }
-    .lvl-chip { padding: 5px 11px; border-radius: 999px; background: #080c10; border: 1px solid var(--line); }
-    .lvl-chip b { color: var(--accent); }
-    .lvl-track { width: 100%; height: 12px; border-radius: 999px; background: #080c10; border: 1px solid var(--line); overflow: hidden; }
-    .lvl-fill { height: 100%; width: 0%; background: linear-gradient(90deg, var(--accent), var(--cyan)); transition: width 0.4s var(--ease); }
+    .lvl-head, .top { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; }
+    .lvl-badges, .pills, .row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+    .lvl-chip, .pill { padding: 6px 12px; border-radius: 999px; font-size: 12px; color: var(--muted); background: var(--surface); border: 1px solid var(--line); }
+    .lvl-chip b, .pill b { color: var(--text); margin-left: 4px; }
+    .streak { border-color: rgba(251,146,60,0.45); background: rgba(251,146,60,0.12); color: #fed7aa; font-weight: 700; }
+    .lvl-track { width: 100%; height: 10px; border-radius: 999px; background: #080c10; border: 1px solid var(--line); overflow: hidden; }
+    .lvl-fill { height: 100%; width: 0%; background: linear-gradient(90deg, var(--accent), var(--cyan)); transition: width 0.35s var(--ease); }
     .lvl-meta { display: flex; justify-content: space-between; font-size: 12px; color: var(--muted); flex-wrap: wrap; gap: 8px; }
 
-    .top { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
     .seg { display: flex; gap: 4px; padding: 4px; border-radius: 12px; background: var(--surface); border: 1px solid var(--line); flex-wrap: wrap; }
-    .seg button { all: unset; cursor: pointer; padding: 7px 12px; border-radius: 8px; font-size: 13px; font-weight: 600; color: var(--muted); }
+    .seg button { all: unset; cursor: pointer; padding: 6px 11px; border-radius: 8px; font-size: 12.5px; font-weight: 600; color: var(--muted); }
     .seg button.active { background: var(--surface-2); color: var(--accent); }
-    .pills { display: flex; gap: 8px; flex-wrap: wrap; }
-    .pill { padding: 7px 12px; border-radius: 999px; font-size: 12px; color: var(--muted); background: var(--surface); border: 1px solid var(--line); }
-    .pill b { color: var(--text); margin-left: 4px; }
-    .streak { border-color: rgba(251,146,60,0.45); background: rgba(251,146,60,0.12); color: #fed7aa; font-weight: 700; }
+
     .view { display: none; }
-    .view.active { display: grid; gap: 14px; animation: rise 0.22s var(--ease); }
+    .view.active { display: grid; gap: 14px; animation: rise 0.2s var(--ease); }
     @keyframes rise { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
-    .card { background: linear-gradient(180deg, rgba(19,28,35,0.78), rgba(13,19,24,0.96)); border: 1px solid var(--line); border-radius: 18px; padding: 20px; display: grid; gap: 14px; min-width: 0; }
+    .card { background: linear-gradient(180deg, rgba(19,28,35,0.82), rgba(13,19,24,0.97)); border: 1px solid var(--line); border-radius: 18px; padding: 20px; display: grid; gap: 14px; min-width: 0; }
     .tag { font-size: 11px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: var(--accent); background: rgba(52,211,153,0.12); border: 1px solid rgba(52,211,153,0.25); padding: 4px 10px; border-radius: 999px; width: fit-content; }
     .prompt { font-size: 19px; line-height: 1.42; font-weight: 650; overflow-wrap: anywhere; }
-    .passage { font-size: 14.5px; line-height: 1.65; color: #dbe7ee; padding: 14px; border-radius: 12px; background: #080c10; border: 1px solid var(--line); overflow-wrap: anywhere; }
+    .passage { display: grid; gap: 10px; font-size: 14.5px; line-height: 1.68; color: #dbe7ee; padding: 15px; border-radius: 12px; background: #080c10; border: 1px solid var(--line); overflow-wrap: anywhere; }
     .ru { font-size: 13px; color: var(--cyan); background: rgba(34,211,238,0.08); border: 1px solid rgba(34,211,238,0.2); padding: 9px 12px; border-radius: 10px; overflow-wrap: anywhere; }
     .muted { color: var(--muted); font-size: 13.5px; line-height: 1.5; overflow-wrap: anywhere; }
-    .row { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
-    .btn { cursor: pointer; border: 1px solid var(--line); background: var(--surface-2); color: var(--text); padding: 9px 14px; border-radius: 11px; font-size: 13px; font-weight: 600; transition: 0.16s var(--ease); }
-    .btn:hover:not(:disabled) { transform: translateY(-1px); border-color: rgba(255,255,255,0.22); }
+
+    .audio-bar {
+      display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap;
+      padding: 12px 14px; border-radius: 12px; background: #080c10; border: 1px solid var(--line);
+    }
+    .dot { width: 9px; height: 9px; border-radius: 50%; background: var(--muted); display: inline-block; margin-right: 7px; }
+    .dot.live { background: var(--accent); box-shadow: 0 0 10px var(--glow); }
+
+    .q-list { display: grid; gap: 12px; }
+    .q-card { padding: 14px; border-radius: 12px; background: #080c10; border: 1px solid var(--line); display: grid; gap: 8px; }
+    .opts { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 8px; }
+    .opt {
+      display: flex; gap: 8px; align-items: flex-start; cursor: pointer;
+      padding: 9px 11px; border-radius: 10px; background: var(--surface); border: 1px solid var(--line); font-size: 13px;
+    }
+    .opt input { width: auto; margin-top: 2px; }
+
+    .audit-strip {
+      display: flex; flex-wrap: wrap; gap: 8px; align-items: center;
+      padding: 10px 12px; border-radius: 12px; background: #080c10; border: 1px solid var(--line); font-size: 12.5px;
+    }
+    .flag { padding: 4px 9px; border-radius: 8px; font-weight: 600; }
+    .flag.ok { background: rgba(52,211,153,0.14); color: var(--accent); }
+    .flag.warn { background: rgba(251,191,36,0.14); color: var(--warn); }
+    .flag.bad { background: rgba(248,113,113,0.16); color: #fecaca; }
+
+    .btn { cursor: pointer; border: 1px solid var(--line); background: var(--surface-2); color: var(--text); padding: 9px 14px; border-radius: 11px; font-size: 13px; font-weight: 600; transition: 0.15s var(--ease); }
+    .btn:hover:not(:disabled) { border-color: rgba(255,255,255,0.24); }
     .btn:disabled { opacity: 0.45; cursor: not-allowed; }
     .btn.primary { background: var(--accent); border-color: var(--accent); color: var(--ink); }
     .btn.rec { background: rgba(248,113,113,0.18); border-color: var(--bad); color: #fecaca; }
-    .drawer { display: grid; grid-template-rows: 0fr; transition: grid-template-rows 0.26s var(--ease); }
+
+    .drawer { display: grid; grid-template-rows: 0fr; transition: grid-template-rows 0.24s var(--ease); }
     .drawer.open { grid-template-rows: 1fr; }
     .drawer > div { overflow: hidden; }
-    .box { margin-top: 4px; padding: 14px; border-radius: 12px; background: #080c10; border: 1px solid var(--glow); display: grid; gap: 8px; font-size: 14px; line-height: 1.5; overflow-wrap: anywhere; }
+    .box { padding: 14px; border-radius: 12px; background: #080c10; border: 1px solid var(--glow); display: grid; gap: 8px; font-size: 14px; line-height: 1.55; overflow-wrap: anywhere; }
     textarea, input, select { width: 100%; background: #080c10; border: 1px solid var(--line); color: var(--text); border-radius: 12px; padding: 10px 12px; font-size: 14px; outline: none; }
     textarea:focus, input:focus, select:focus { border-color: var(--accent); }
+
     .meter { display: grid; grid-template-columns: 1fr auto; gap: 12px; align-items: center; padding: 12px 14px; border-radius: 12px; background: #080c10; border: 1px solid var(--line); }
     .bars { display: flex; gap: 4px; align-items: flex-end; height: 28px; }
     .bar { width: 6px; height: 6px; border-radius: 4px; background: rgba(52,211,153,0.28); transition: height 0.08s linear; }
@@ -83,6 +107,7 @@
     .deck.ready { display: flex; }
     .track { flex: 1; height: 6px; border-radius: 999px; background: var(--surface-2); overflow: hidden; cursor: pointer; }
     .fill { height: 100%; width: 0%; background: linear-gradient(90deg, var(--accent), var(--cyan)); }
+
     .item { padding: 12px; border-radius: 12px; background: #080c10; border: 1px solid var(--line); display: grid; gap: 5px; font-size: 13px; overflow-wrap: anywhere; }
     .vocab-row { grid-template-columns: 1fr auto; align-items: center; }
     .tbl-wrap { display: none; overflow: auto; border: 1px solid var(--line); border-radius: 12px; background: #080c10; }
@@ -92,7 +117,7 @@
     th { color: var(--muted); font-weight: 600; background: rgba(19,28,35,0.65); }
     tr:last-child td { border-bottom: none; }
 
-    .stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 12px; }
+    .stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; }
     .stat-box { background: #080c10; border: 1px solid var(--line); border-radius: 14px; padding: 14px; display: grid; gap: 8px; }
     .stat-num { font-size: 24px; font-weight: 800; color: var(--accent); }
     .mini-track { height: 8px; border-radius: 999px; background: var(--surface-2); overflow: hidden; }
@@ -103,9 +128,7 @@
       width: 50px; height: 50px; border-radius: 15px; cursor: pointer;
       border: 1px solid var(--glow); background: var(--surface-2); color: var(--accent);
       display: grid; place-items: center; box-shadow: 0 12px 30px rgba(0,0,0,0.45);
-      transition: 0.2s var(--ease);
     }
-    .ai-fab:hover { transform: translateY(-2px); }
     .ai-fab svg { width: 24px; height: 24px; }
     .ai-drawer {
       position: fixed; top: 0; right: 0; z-index: 50; width: min(390px, 100vw); height: 100vh;
@@ -123,8 +146,8 @@
       .rail { position: static; height: auto; border-right: none; border-bottom: 1px solid var(--line); padding: 12px; }
       .nav { flex-direction: row; overflow-x: auto; }
       .nav button { white-space: nowrap; }
-      .main { padding: 14px; }
-      .ai-fab { right: 14px; bottom: 14px; width: 46px; height: 46px; }
+      .main { padding: 14px 14px 82px; }
+      .vocab-row { grid-template-columns: 1fr; }
     }
   </style>
 </head>
@@ -136,11 +159,11 @@
     </div>
     <nav class="nav" id="railNav">
       <button type="button" class="active" data-view="stats">Статистика</button>
-      <button type="button" data-view="listening">Listening (50)</button>
-      <button type="button" data-view="reading">Reading (50)</button>
-      <button type="button" data-view="speaking">Speaking (50)</button>
-      <button type="button" data-view="task1">Task 1 (50)</button>
-      <button type="button" data-view="task2">Task 2 (50)</button>
+      <button type="button" data-view="listening">Listening (1–4)</button>
+      <button type="button" data-view="reading">Reading</button>
+      <button type="button" data-view="speaking">Speaking</button>
+      <button type="button" data-view="task1">Task 1</button>
+      <button type="button" data-view="task2">Task 2</button>
       <button type="button" data-view="vocab">Словарь (3000)</button>
       <button type="button" data-view="packs">Предлоги / Чтение</button>
       <button type="button" data-view="rules">Правила</button>
@@ -175,7 +198,7 @@
       <div class="lvl-track"><div class="lvl-fill" id="lvlFill"></div></div>
       <div class="lvl-meta">
         <span id="lvlStat">Прогресс: 0%</span>
-        <span id="lvlNext">Копи практику и слова</span>
+        <span id="lvlNext">Средний Band: —</span>
       </div>
     </section>
 
@@ -183,7 +206,7 @@
       <div class="seg" id="subTabs"></div>
       <div class="pills">
         <div class="pill streak">🔥 <b id="streakVal">0</b> дн.</div>
-        <div class="pill">Позиция: <b id="posVal">1/50</b></div>
+        <div class="pill">Набор: <b id="posVal">1/4</b></div>
         <div class="pill">Записей: <b id="logsVal">0</b></div>
       </div>
     </header>
@@ -191,74 +214,87 @@
     <!-- STATS -->
     <section id="view-stats" class="view active">
       <article class="card">
-        <span class="tag">СТАТИСТИКА ПРОГРЕССА</span>
+        <div class="top">
+          <span class="tag">СТАТИСТИКА БЕЗ БАГОВ</span>
+          <button type="button" class="btn" id="resetStatsBtn">Сброс статы</button>
+        </div>
         <div class="stats-grid" id="statsGrid"></div>
         <div class="tbl-wrap show">
           <table>
-            <thead><tr><th>Раздел</th><th>Попыток</th><th>Точность</th><th>Ориентир Band</th></tr></thead>
+            <thead><tr><th>Навык</th><th>Верно / Всего</th><th>Точность</th><th>Ориентир Band</th></tr></thead>
             <tbody id="statsBody"></tbody>
           </table>
         </div>
       </article>
     </section>
 
-    <!-- LISTENING 50 -->
+    <!-- LISTENING SECTIONS 1-4 -->
     <section id="view-listening" class="view">
       <article class="card">
         <div class="top">
-          <span class="tag" id="lsTag">SECTION 1 · 1/50</span>
+          <span class="tag" id="lsTag">SECTION 1</span>
           <span class="pill">Точность: <b id="lsAcc">0%</b></span>
         </div>
-        <div class="prompt" id="lsQ"></div>
-        <div class="ru" id="lsRu"></div>
+        <div class="prompt" id="lsTitle"></div>
+        <div class="audio-bar">
+          <div><span class="dot" id="lsDot"></span><b id="lsState">Остановлено</b></div>
+          <div class="row">
+            <select id="lsRate" style="width:auto;padding:6px 10px;font-size:12px;">
+              <option value="0.85">0.85x</option>
+              <option value="1" selected>1.0x</option>
+              <option value="1.12">1.12x</option>
+            </select>
+            <button type="button" class="btn primary" id="lsPlay">Слушать секцию</button>
+            <button type="button" class="btn" id="lsStop">Стоп</button>
+          </div>
+        </div>
         <div class="row">
-          <button type="button" class="btn primary" id="lsPlay">Слушать аудио</button>
-          <button type="button" class="btn" id="lsStopAudio">Стоп</button>
           <button type="button" class="btn" id="lsScriptBtn">Скрипт</button>
           <button type="button" class="btn" id="lsPrev">←</button>
           <button type="button" class="btn" id="lsNext">→</button>
         </div>
         <div class="drawer" id="lsScriptDrawer"><div><div class="box" id="lsScriptBody"></div></div></div>
-        <input id="lsAns" placeholder="Впиши ответ (слово или короткую фразу)..." />
+        <div class="q-list" id="lsQuestions"></div>
         <div class="row">
-          <button type="button" class="btn primary" id="lsChk">Проверить ответ</button>
+          <button type="button" class="btn primary" id="lsGrade">Проверить секцию</button>
           <button type="button" class="btn" id="lsAi">AI-разбор</button>
         </div>
         <div class="box" id="lsRep" style="display:none;"></div>
       </article>
     </section>
 
-    <!-- READING 50 -->
+    <!-- READING ACADEMIC -->
     <section id="view-reading" class="view">
       <article class="card">
         <div class="top">
-          <span class="tag" id="rdTag">PASSAGE · 1/50</span>
+          <span class="tag" id="rdTag">ACADEMIC READING</span>
           <span class="pill">Точность: <b id="rdAcc">0%</b></span>
         </div>
+        <div class="prompt" id="rdTitle"></div>
         <div class="passage" id="rdPassage"></div>
-        <div class="prompt" id="rdQ"></div>
         <div class="row">
           <button type="button" class="btn" id="rdHintBtn">Подсказка</button>
           <button type="button" class="btn" id="rdPrev">←</button>
           <button type="button" class="btn" id="rdNext">→</button>
         </div>
         <div class="drawer" id="rdHintDrawer"><div><div class="box" id="rdHintBody"></div></div></div>
-        <input id="rdAns" placeholder="Ответ (TRUE / FALSE / NOT GIVEN или слово)..." />
+        <div class="q-list" id="rdQuestions"></div>
         <div class="row">
-          <button type="button" class="btn primary" id="rdChk">Проверить ответ</button>
+          <button type="button" class="btn primary" id="rdGrade">Проверить текст</button>
           <button type="button" class="btn" id="rdAi">AI-разбор</button>
         </div>
         <div class="box" id="rdRep" style="display:none;"></div>
       </article>
     </section>
 
-    <!-- SPEAKING 50 -->
+    <!-- SPEAKING WITH LIVE STRICT CHECK -->
     <section id="view-speaking" class="view">
       <article class="card">
         <div class="top">
           <span class="tag" id="spTag">PART 1</span>
           <div class="row">
             <span class="pill">3x круг: <b id="spReps">0/3</b></span>
+            <span class="pill">Слов: <b id="spWords">0</b></span>
             <select id="langSelect" style="width:auto;padding:6px 10px;font-size:12px;">
               <option value="en-US">EN-US</option>
               <option value="en-GB">EN-GB</option>
@@ -285,18 +321,26 @@
           <span class="muted" id="deckTime">00:00</span>
         </div>
         <div class="drawer" id="spGuideDrawer"><div><div class="box" id="spGuideBody"></div></div></div>
-        <textarea id="spArea" rows="3" placeholder="Текст речи (или вставь сам)..."></textarea>
+        <textarea id="spArea" rows="3" placeholder="Говори в микрофон или пиши ответ..."></textarea>
+        <div class="audit-strip" id="spAudit"></div>
         <div class="row">
-          <button type="button" class="btn primary" id="chkSp">Проверить</button>
+          <button type="button" class="btn primary" id="chkSp">Засчитать подход</button>
           <button type="button" class="btn" id="aiSp">AI-разбор</button>
         </div>
         <div class="box" id="repSp" style="display:none;"></div>
       </article>
     </section>
 
+    <!-- TASK 1 WITH STRICT LIVE CHECK -->
     <section id="view-task1" class="view">
       <article class="card">
-        <div class="top"><span class="tag">TASK 1 · 50</span><span class="pill">Слов: <b id="w1">0</b></span></div>
+        <div class="top">
+          <span class="tag">TASK 1 · LIVE AUDIT</span>
+          <div class="row">
+            <span class="pill">Слов: <b id="w1">0</b> / 150+</span>
+            <span class="pill">Оценка: <b id="s1">—</b></span>
+          </div>
+        </div>
         <div class="prompt" id="t1Prompt"></div>
         <div class="ru" id="t1Ru"></div>
         <div class="row">
@@ -305,18 +349,26 @@
           <button type="button" class="btn" id="t1Next">→</button>
         </div>
         <div class="drawer" id="t1GuideDrawer"><div><div class="box" id="t1GuideBody"></div></div></div>
-        <textarea id="t1Area" rows="7" placeholder="Пиши Task 1 простым английским..."></textarea>
+        <textarea id="t1Area" rows="8" placeholder="Пиши Task 1 (минимум 150 слов, без сокращений и разговорного мусора)..."></textarea>
+        <div class="audit-strip" id="t1Audit"></div>
         <div class="row">
-          <button type="button" class="btn primary" id="chkT1">Проверить</button>
+          <button type="button" class="btn primary" id="chkT1">Засчитать Task 1</button>
           <button type="button" class="btn" id="aiT1">AI-разбор</button>
         </div>
         <div class="box" id="repT1" style="display:none;"></div>
       </article>
     </section>
 
+    <!-- TASK 2 WITH STRICT LIVE CHECK -->
     <section id="view-task2" class="view">
       <article class="card">
-        <div class="top"><span class="tag">TASK 2 · 50</span><span class="pill">Слов: <b id="w2">0</b></span></div>
+        <div class="top">
+          <span class="tag">TASK 2 · LIVE AUDIT</span>
+          <div class="row">
+            <span class="pill">Слов: <b id="w2">0</b> / 250+</span>
+            <span class="pill">Оценка: <b id="s2">—</b></span>
+          </div>
+        </div>
         <div class="prompt" id="t2Prompt"></div>
         <div class="ru" id="t2Ru"></div>
         <div class="row">
@@ -325,9 +377,10 @@
           <button type="button" class="btn" id="t2Next">→</button>
         </div>
         <div class="drawer" id="t2GuideDrawer"><div><div class="box" id="t2GuideBody"></div></div></div>
-        <textarea id="t2Area" rows="8" placeholder="Пиши Task 2 без воды..."></textarea>
+        <textarea id="t2Area" rows="10" placeholder="Пиши эссе Task 2 (минимум 250 слов, чёткая позиция, без сленга и повторов)..."></textarea>
+        <div class="audit-strip" id="t2Audit"></div>
         <div class="row">
-          <button type="button" class="btn primary" id="chkT2">Проверить</button>
+          <button type="button" class="btn primary" id="chkT2">Засчитать Task 2</button>
           <button type="button" class="btn" id="aiT2">AI-разбор</button>
         </div>
         <div class="box" id="repT2" style="display:none;"></div>
@@ -378,28 +431,8 @@
 
     <section id="view-rules" class="view">
       <article class="card">
-        <div class="top">
-          <span class="tag">ПРАВИЛА И УРОВНИ</span>
-          <div class="row" id="rTabs">
-            <button type="button" class="btn primary" data-r="all">Все</button>
-            <button type="button" class="btn" data-r="be">is/are/was/were</button>
-            <button type="button" class="btn" data-r="order">Порядок и артикли</button>
-            <button type="button" class="btn" data-r="verbs">Глаголы и связки</button>
-          </div>
-        </div>
+        <div class="top"><span class="tag">ПРАВИЛА И УРОВНИ</span></div>
         <div id="rulesList" style="display:grid;gap:10px;"></div>
-        <div class="tbl-wrap show">
-          <table>
-            <thead><tr><th>Уровень</th><th>CEFR</th><th>IELTS</th><th>Что умеешь</th></tr></thead>
-            <tbody>
-              <tr><td>Старт</td><td>Pre-A1</td><td>~2.0–3.0</td><td>Простые фразы с подсказкой</td></tr>
-              <tr><td>База</td><td>A1–A2</td><td>~3.5–4.5</td><td>Ответы про себя, is/are/was/were с правками</td></tr>
-              <tr><td>Рабочий</td><td>B1</td><td>~5.0–5.5</td><td>Держишь диалог, меньше провалов в словах</td></tr>
-              <tr><td>Уверенный</td><td>B2</td><td>~6.0–6.5</td><td>Связки, уступки, стабильный Task 1/2</td></tr>
-              <tr><td>Сильный</td><td>C1</td><td>~7.0–8.0</td><td>Точная лексика, минимум ловушек</td></tr>
-            </tbody>
-          </table>
-        </div>
       </article>
     </section>
 
@@ -445,71 +478,127 @@
       </div>
     </div>
     <div class="row">
-      <button type="button" class="btn" data-q="Исправь самым быстрым и простым способом, без воды." style="padding:6px 10px;font-size:12px;">Быстрый фикс</button>
-      <button type="button" class="btn" data-q="Разбери главную ошибку в моём текущем ответе." style="padding:6px 10px;font-size:12px;">В чём ошибка</button>
+      <button type="button" class="btn" data-q="Жёстко проверь текущий текст/ответ по критериям IELTS и дай быстрый фикс." style="padding:6px 10px;font-size:12px;">Жёсткий разбор</button>
+      <button type="button" class="btn" data-q="Перепиши на Band 7.0+ без потери смысла." style="padding:6px 10px;font-size:12px;">До 7.0+</button>
     </div>
     <div class="ai-msgs" id="aiMsgs"></div>
-    <textarea id="aiInput" rows="2" placeholder="Спроси про текущий тест или ответ..."></textarea>
+    <textarea id="aiInput" rows="2" placeholder="Спроси про текущий тест или эссе..."></textarea>
     <button type="button" class="btn primary" id="aiSend">Отправить</button>
   </aside>
 
   <script>
     "use strict";
     const $ = (id) => document.getElementById(id);
-    const STORE = "bandshift_studio_v6";
+    const STORE = "bandshift_studio_v8";
     const today = () => new Date().toISOString().slice(0, 10);
     const esc = (s) => String(s ?? "").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
-    const norm = (s) => String(s ?? "").toLowerCase().replace(/[^a-z0-9 ]+/g," ").trim().replace(/\s+/g," ");
 
     const SVG_GEMINI = '<svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 2c.7 5.2 4.8 9.3 10 10-5.2.7-9.3 4.8-10 10-.7-5.2-4.8-9.3-10-10 5.2-.7 9.3-4.8 10-10Z" fill="currentColor"/></svg>';
     const SVG_OPENAI = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="12" r="7.5"/><path d="M12 4.5v5M12 14.5v5M4.5 12h5M14.5 12h5"/></svg>';
     const LVLS = ["A1 · ~3.0","A2 · ~4.5","B1 · ~5.5","B2 · ~6.5","C1 · 7.0+","C1+ · 8.0"];
 
-    const LS_SEEDS = [
-      ["Section 1", "Booking a studio", "The session starts at 6:30 PM on Tuesday.", "Когда старт?", "6:30", ["6:30","6 30","six thirty"]],
-      ["Section 2", "Park renovation", "A new wooden bridge replaced the old ferry.", "Что заменило паром?", "bridge", ["bridge","wooden bridge"]],
-      ["Section 3", "Lab report", "Both students agreed to cut the introduction.", "Что решили сократить?", "introduction", ["introduction","intro"]],
-      ["Section 4", "Urban rivers", "Factories once poured waste into the channel.", "Что сливали в канал?", "waste", ["waste","industrial waste"]],
-      ["Section 4", "Falcon speed", "During a dive, the bird can exceed 300 km/h.", "Какой параметр указан?", "speed", ["speed","300"]]
+    const LISTENING_SETS = [
+      {
+        sec: "Section 1", title: "Studio booking call",
+        turns: [
+          { lang: "en-GB", text: "Good morning, Northgate Studio. How can I help?" },
+          { lang: "en-US", text: "Hi, I need to book a voice booth for Tuesday at six thirty PM." },
+          { lang: "en-GB", text: "That slot is free. Please bring headphones and a backup drive." }
+        ],
+        script: "Receptionist: Good morning, Northgate Studio. Caller: Tuesday at 6:30 PM. Receptionist: Bring headphones and a backup drive.",
+        questions: [
+          { type: "single", q: "1. What time is the booking?", opts: ["A. 5:30 PM", "B. 6:30 PM", "C. 7:00 PM", "D. 8:15 PM"], ans: ["B"] },
+          { type: "multi", q: "2. Pick TWO items mentioned.", opts: ["A. Headphones", "B. Tripod", "C. Backup drive", "D. Camera"], ans: ["A", "C"] }
+        ]
+      },
+      {
+        sec: "Section 2", title: "Riverside park upgrade",
+        turns: [
+          { lang: "en-GB", text: "The old ferry has been replaced by a wide wooden footbridge." },
+          { lang: "en-US", text: "Cycling is allowed only on the south path near the trees." }
+        ],
+        script: "Guide: A wooden footbridge replaced the ferry. Cycling is limited to the south path.",
+        questions: [
+          { type: "single", q: "1. What replaced the ferry?", opts: ["A. A tunnel", "B. A wooden footbridge", "C. A bus lane", "D. A pier"], ans: ["B"] },
+          { type: "single", q: "2. Where can cyclists ride?", opts: ["A. Anywhere", "B. North bank", "C. South path", "D. Bridge steps"], ans: ["C"] }
+        ]
+      },
+      {
+        sec: "Section 3", title: "Seminar feedback on draft",
+        turns: [
+          { lang: "en-US", text: "Your data table is clear, though the opening paragraph repeats the title." },
+          { lang: "en-GB", text: "Cut the repetition and add one limitation about sample size." }
+        ],
+        script: "Tutor: Cut the repetition in the intro and add a sample-size limitation.",
+        questions: [
+          { type: "single", q: "1. What is the main flaw in the opening?", opts: ["A. Missing charts", "B. Repeats the title", "C. Too short", "D. Wrong citations"], ans: ["B"] },
+          { type: "multi", q: "2. Pick TWO next actions.", opts: ["A. Cut repetition", "B. Add sample limitation", "C. Delete table", "D. Change topic"], ans: ["A", "B"] }
+        ]
+      },
+      {
+        sec: "Section 4", title: "Lecture: Peregrine falcons",
+        turns: [
+          { lang: "en-GB", text: "Older continental cliffs support dense nesting populations." },
+          { lang: "en-US", text: "During a dive, speeds can pass three hundred kilometres per hour." },
+          { lang: "en-GB", text: "Mortality is highest when juveniles first fly on their own." }
+        ],
+        script: "Lecturer: Continental cliffs, dive speeds over 300 km/h, juvenile risk during first solo flights.",
+        questions: [
+          { type: "single", q: "1. Peak risk for young birds occurs when they...", opts: ["A. Migrate north", "B. Fly on their own", "C. Molt feathers", "D. Hunt at night"], ans: ["B"] },
+          { type: "multi", q: "2. Pick TWO accurate statements.", opts: ["A. Cliffs host nests", "B. Dives exceed 300 km/h", "C. No predators exist", "D. Adults never dive"], ans: ["A", "B"] }
+        ]
+      }
     ];
-    const LISTENING_50 = Array.from({ length: 50 }, (_, i) => {
-      const s = LS_SEEDS[i % LS_SEEDS.length], r = Math.floor(i / LS_SEEDS.length) + 1;
-      return { id: "ls" + i, sec: s[0], title: `${s[1]} #${r}`, script: s[2], q: s[3], ru: s[4], ans: s[5] };
-    });
 
-    const RD_SEEDS = [
-      ["TRUE/FALSE", "Subsidised public transit lowers private car congestion, though peak delays still occur.", "Peak delays never happen with transit.", "FALSE", "В тексте прямо сказано: peak delays still occur."],
-      ["NOT GIVEN", "Solar panels expanded across desert regions after grid costs fell.", "Desert solar farms employ more people than wind.", "NOT GIVEN", "Про число рабочих мест ничего не сказано."],
-      ["TRUE", "Shortening edits keeps viewers longer when the opening hook is clear.", "Clear openings help retention.", "TRUE", "Прямое совпадение смысла."],
-      ["KEY WORD", "The study revealed a sharp shortage of trained technicians.", "Какой дефицит выявлен?", "shortage", "Смотри слово после shortage of."],
-      ["KEY WORD", "Conventional wiring was replaced by modular units.", "Чем заменили проводку?", "modular", "Ключ: modular units."]
+    const READING_SETS = [
+      {
+        tag: "Passage 1 · Urban Policy",
+        title: "Reclaiming Industrial Channels",
+        paras: [
+          "For decades, factories discharged untreated effluents into city canals, causing severe oxygen depletion. When heavy plants relocated beyond municipal borders, planners cleared derelict wharves and introduced linear parks alongside mid-rise housing.",
+          "Nevertheless, ecological recovery remains partial. Narrow storm culverts still back up during cloudbursts, and commercial barges must observe strict speed caps to protect bank erosion."
+        ],
+        hint: "Обрати внимание на nevertheless, partial и speed caps.",
+        questions: [
+          { type: "tfng", q: "1. Canal restoration has completely eliminated storm flooding.", opts: ["TRUE", "FALSE", "NOT GIVEN"], ans: ["FALSE"] },
+          { type: "tfng", q: "2. Municipal authorities published exact tax savings from the parks.", opts: ["TRUE", "FALSE", "NOT GIVEN"], ans: ["NOT GIVEN"] },
+          { type: "multi", q: "3. Pick TWO facts stated in the text.", opts: ["A. Housing appeared near parks", "B. Barges face speed limits", "C. Factories returned", "D. Canals were paved over"], ans: ["A", "B"] }
+        ]
+      },
+      {
+        tag: "Passage 2 · Energy Grids",
+        title: "Balancing Distributed Solar",
+        paras: [
+          "Rooftop photovoltaics have lowered daytime demand on regional grids, yet evening peaks still require fast-ramping reserves. Subsidised storage incentives accelerated adoption in sunny districts, though transmission bottlenecks persist.",
+          "Utilities increasingly pair demand-response tariffs with automated load shifting rather than building oversized fossil plants."
+        ],
+        hint: "Вечерние пики никуда не делись; смотри на demand-response.",
+        questions: [
+          { type: "tfng", q: "1. Rooftop solar removes the need for evening grid reserves.", opts: ["TRUE", "FALSE", "NOT GIVEN"], ans: ["FALSE"] },
+          { type: "single", q: "2. What helps utilities manage load besides tariffs?", opts: ["A. Coal expansion", "B. Automated load shifting", "C. Higher VAT", "D. Cutting exports"], ans: ["B"] }
+        ]
+      }
     ];
-    const READING_50 = Array.from({ length: 50 }, (_, i) => {
-      const s = RD_SEEDS[i % RD_SEEDS.length], r = Math.floor(i / RD_SEEDS.length) + 1;
-      return { id: "rd" + i, tag: `${s[0]} #${r}`, passage: s[1], q: s[2], ans: s[3], hint: s[4] };
-    });
 
-    const SP_SEEDS = [
-      ["Do you drink enough water every day?", "Пьёшь достаточно воды?", "I drink water daily.", "I drink enough water every day."],
-      ["Do you prefer mornings or evenings?", "Утро или вечер?", "I like evenings.", "I prefer evenings because I focus better."],
-      ["How often do you work out?", "Как часто тренируешься?", "I train 3 times a week.", "I work out three times a week at home."],
-      ["What do you usually eat for breakfast?", "Что на завтрак?", "I eat eggs and oats.", "I usually have eggs and oatmeal."],
-      ["Do you walk in parks near home?", "Гуляешь в парке?", "Yes, I walk there.", "Yes, I walk in the park to reset."]
-    ];
-    const T1_SEEDS = [["Line: water vs tea.", "График: вода и чай.", "Water rose."], ["Bar: PC vs phone.", "Столбцы: ПК и телефон.", "PC led."], ["Table: bills.", "Счета.", "City A highest."], ["Pie: transit.", "Транспорт.", "Cars led."], ["Process: bread.", "Схема.", "Mix and bake."]];
-    const T2_SEEDS = [["Speak before grammar?", "Говорить до правил?", "Yes, builds speed."], ["Daily drills?", "Ежедневно?", "Keeps recall."], ["Life skills?", "Навыки?", "Helps early."], ["Phones & focus?", "Телефоны?", "Alerts distract."], ["Remote work?", "Удалёнка?", "Saves time."]];
-    const make50 = (seeds, kind) => Array.from({ length: 50 }, (_, i) => {
+    const SP50 = Array.from({ length: 50 }, (_, i) => {
+      const seeds = [
+        ["Do you drink enough water every day?", "Пьёшь достаточно воды?", "I drink water daily.", "I drink enough water every day."],
+        ["Do you prefer mornings or evenings?", "Утро или вечер?", "I like evenings.", "I prefer evenings because I focus better."],
+        ["How often do you work out?", "Как часто тренируешься?", "I train 3 times a week.", "I work out three times a week at home."],
+        ["What do you usually eat for breakfast?", "Что на завтрак?", "I eat eggs and oats.", "I usually have eggs and oatmeal."],
+        ["Do you walk in parks near home?", "Гуляешь в парке?", "Yes, I walk there.", "Yes, I walk in the park to reset."]
+      ];
       const s = seeds[i % seeds.length], r = Math.floor(i / seeds.length) + 1;
-      if (kind === "sp") return { id: "sp" + i, part: i < 18 ? "Part 1" : i < 34 ? "Part 2" : "Part 3", q: r === 1 ? s[0] : `${s[0]} (#${r})`, ru: s[1], simple: s[2], clean: s[3] };
-      return { id: kind + i, q: r === 1 ? s[0] : `${s[0]} (#${r})`, ru: s[1], plan: `Intro → Overview: ${s[2]} → Comparison.` };
+      return { id: "sp" + i, part: i < 18 ? "Part 1" : i < 34 ? "Part 2" : "Part 3", q: r === 1 ? s[0] : `${s[0]} (#${r})`, ru: s[1], simple: s[2], clean: s[3] };
     });
-    const SP50 = make50(SP_SEEDS, "sp"), T1_50 = make50(T1_SEEDS, "t1"), T2_50 = make50(T2_SEEDS, "t2");
+    const T1_50 = Array.from({ length: 50 }, (_, i) => ({ q: `Task 1 #${i+1}: Compare two trends over 2018–2026.`, ru: "Опиши ключевой контраст и динамику (150+ слов).", plan: "Intro → Overview (2 главных факта) → Сравнение цифр." }));
+    const T2_50 = Array.from({ length: 50 }, (_, i) => ({ q: `Task 2 #${i+1}: Should schools prioritize practical skills over theory?`, ru: "Дай позицию, 2 аргумента и вывод (250+ слов).", plan: "Position → Body 1 (причина + пример) → Body 2 (контраргумент) → Conclusion." }));
 
     const PACKS = {
-      prep: [["at + время/точка","конкретный момент","at 7:30, at home"],["on + день/дата","дни и поверхности","on Monday, on desk"],["in + месяц/год","периоды и объём","in 2026, in room"],["depend on","зависеть от","It depends on pace."]],
-      art: [["a/an","первое упоминание","a new mic"],["the","конкретный объект","the mic clipped"],["—","обобщения","Music helps focus."]],
+      prep: [["at + время/точка","конкретный момент","at 6:30, at home"],["on + день/дата","дни и поверхности","on Tuesday, on screen"],["in + месяц/год","периоды и объём","in 2026, in the room"],["depend on","зависеть от","It depends on pace."]],
+      art: [["a/an","первое упоминание","a new mic"],["the","конкретный объект","the bridge"],["—","обобщения","Music helps focus."]],
       coll: [["make a mistake","сделать ошибку","make a mistake"],["take a break","перерыв","take a break"],["keep in mind","учитывать","keep in mind"]],
-      acad: [["sufficient","достаточный","sufficient data"],["acquire","осваивать","acquire skills"],["diminish","снижаться","risk diminished"],["shortage","дефицит","water shortage"]]
+      acad: [["effluent","сточные воды","untreated effluent"],["depletion","истощение","oxygen depletion"],["incentive","стимул","storage incentives"],["bottleneck","узкое место","grid bottlenecks"]]
     };
 
     const CORE = ["the","be","to","of","and","a","in","that","have","i","it","for","not","on","with","he","as","you","do","at","this","but","his","by","from","they","we","say","her","she","or","an","will","my","one","all","would","there","their","what","so","up","out","if","about","who","get","which","go","me","when","make","can","like","time","no","just","him","know","take","people","into","year","your","good","some","could","them","see","other","than","then","now","look","only","come","its","over","think","also","back","after","use","two","how","our","work","first","well","way","even","new","want","because","any","these","give","day","most","us"];
@@ -524,50 +613,73 @@
     for (let n = 1; VOCAB.length < 3000; n++) pushW("term" + n);
 
     const RULES = [
-      { c: "be", t: "is / are / was / were", d: "Настоящее: is (1), are (много/you). Прошлое: was (1/I), were (много/you).", e: "People are ready. They were late." },
-      { c: "order", t: "SVOMPT порядок слов", d: "Кто → Действие → Что → Как → Где → Когда.", e: "I edited the clip cleanly at home." },
-      { c: "verbs", t: "although vs despite", d: "although + фраза; despite + -ing/существительное.", e: "Despite lagging, I won." }
+      { t: "Академический тон в Task 2", d: "Без gonna/wanna/kids/lol; используй связки however, whereas, consequently." },
+      { t: "Согласование и предлоги", d: "people are, depend on, focus on, between A and B." },
+      { t: "Listening Part 4 фокус", d: "Лови синонимы и множественное число на конце существительных." }
     ];
+
+    const safeStat = (s) => ({ ok: Math.max(0, Number(s?.ok) || 0), total: Math.max(0, Number(s?.total) || 0) });
 
     const state = (() => {
       try {
         const d = JSON.parse(localStorage.getItem(STORE) || "{}");
         return {
-          streak: Number(d.streak) || 0, lastDay: d.lastDay || "",
+          streak: Math.max(0, Number(d.streak) || 0), lastDay: d.lastDay || "",
           lvlNow: Number.isFinite(d.lvlNow) ? d.lvlNow : 2,
           lvlGoal: Number.isFinite(d.lvlGoal) ? d.lvlGoal : 4,
-          logs: Array.isArray(d.logs) ? d.logs.slice(0, 140) : [],
+          logs: Array.isArray(d.logs) ? d.logs.slice(0, 160) : [],
           vocab: d.vocab && typeof d.vocab === "object" ? d.vocab : {},
           repsMap: d.repsMap && typeof d.repsMap === "object" ? d.repsMap : {},
-          stats: {
-            ls: { ok: Number(d.stats?.ls?.ok) || 0, total: Number(d.stats?.ls?.total) || 0 },
-            rd: { ok: Number(d.stats?.rd?.ok) || 0, total: Number(d.stats?.rd?.total) || 0 },
-            sp: { ok: Number(d.stats?.sp?.ok) || 0, total: Number(d.stats?.sp?.total) || 0 },
-            wr: { ok: Number(d.stats?.wr?.ok) || 0, total: Number(d.stats?.wr?.total) || 0 }
-          },
-          ai: { provider: d.ai?.provider || "gemini", key: d.ai?.key || "" },
+          stats: { ls: safeStat(d.stats?.ls), rd: safeStat(d.stats?.rd), sp: safeStat(d.stats?.sp), wr: safeStat(d.stats?.wr) },
+          ai: { provider: d.ai?.provider === "openai" ? "openai" : "gemini", key: typeof d.ai?.key === "string" ? d.ai.key : "" },
           aiChat: Array.isArray(d.aiChat) ? d.aiChat.slice(-40) : []
         };
       } catch {
-        return { streak: 0, lastDay: "", lvlNow: 2, lvlGoal: 4, logs: [], vocab: {}, repsMap: {}, stats: { ls:{ok:0,total:0}, rd:{ok:0,total:0}, sp:{ok:0,total:0}, wr:{ok:0,total:0} }, ai: { provider: "gemini", key: "" }, aiChat: [] };
+        return { streak: 0, lastDay: "", lvlNow: 2, lvlGoal: 4, logs: [], vocab: {}, repsMap: {}, stats: { ls:safeStat(), rd:safeStat(), sp:safeStat(), wr:safeStat() }, ai: { provider: "gemini", key: "" }, aiChat: [] };
       }
     })();
-    if (state.lastDay && state.lastDay !== today() && (new Date(today()+"T00:00:00") - new Date(state.lastDay+"T00:00:00"))/86400000 > 1) state.streak = 0;
 
-    const accPct = (s) => s.total ? Math.round((s.ok / s.total) * 100) : 0;
-    const bandFromPct = (p) => (4 + (p / 100) * 4.5).toFixed(1);
+    const pctOf = (s) => s.total > 0 ? Math.round((s.ok / s.total) * 100) : 0;
+    const bandOf = (s) => s.total > 0 ? (4 + (pctOf(s) / 100) * 4.5).toFixed(1) : "—";
+    const wordCount = (t) => (String(t || "").trim().match(/[A-Za-z0-9'-]+/g) || []).length;
+
+    function auditText(text, minWords = 0, formal = false) {
+      const t = String(text || "");
+      const wc = wordCount(t);
+      const flags = [];
+      if (minWords > 0) flags.push({ cls: wc >= minWords ? "ok" : "warn", label: `${wc}/${minWords} слов` });
+      if (/\b(gonna|wanna|gotta|u|ur|btw|lol|idk|imo)\b/i.test(t)) flags.push({ cls: "bad", label: "Сленг/сокращения" });
+      if (formal && /\b(kids|stuff|things|a lot of)\b/i.test(t)) flags.push({ cls: "warn", label: "Разговорная лексика" });
+      if (/\bpeople\s+is\b/i.test(t)) flags.push({ cls: "bad", label: "people is → people are" });
+      if (/\bi\s+like\s+drink\b/i.test(t)) flags.push({ cls: "bad", label: "like drink → drinking" });
+      if (/\bi\s+am\s+agree\b/i.test(t)) flags.push({ cls: "bad", label: "I agree без am" });
+      if (/\b(um|uh|like|basically|you know)\b/i.test(t) && !formal) flags.push({ cls: "warn", label: "Паразиты в речи" });
+      if (wc >= 8 && formal && !/[.!?]$/.test(t.trim())) flags.push({ cls: "warn", label: "Нет точки в конце" });
+      if (!flags.length) flags.push({ cls: "ok", label: "Чисто" });
+      const badCount = flags.filter((f) => f.cls === "bad").length;
+      const warnCount = flags.filter((f) => f.cls === "warn").length;
+      const score = Math.max(4.0, Math.min(8.5, Number((8.0 - badCount * 1.1 - warnCount * 0.45).toFixed(1))));
+      return { wc, flags, score, passed: badCount === 0 && (minWords === 0 || wc >= minWords) };
+    }
+
+    const renderAuditStrip = (el, audit) => {
+      el.innerHTML = audit.flags.map((f) => `<span class="flag ${f.cls}">${esc(f.label)}</span>`).join("");
+    };
 
     const updateLevelBar = () => {
       const learned = Object.values(state.vocab).filter((v) => v === "learned").length;
-      const lrAvg = (accPct(state.stats.ls) + accPct(state.stats.rd)) / 2;
-      const pct = Math.min(100, Math.round((learned / 3000) * 40 + lrAvg * 0.4 + Math.min(20, state.logs.length)));
+      const activeStats = [state.stats.ls, state.stats.rd, state.stats.sp, state.stats.wr].filter((s) => s.total > 0);
+      const avgBand = activeStats.length ? (activeStats.reduce((a, s) => a + Number(bandOf(s)), 0) / activeStats.length).toFixed(1) : "—";
+      const avgPct = activeStats.length ? Math.round(activeStats.reduce((a, s) => a + pctOf(s), 0) / activeStats.length) : 0;
+      const pct = Math.min(100, Math.round((learned / 3000) * 35 + avgPct * 0.45 + Math.min(20, state.logs.length)));
       $("lvlNowSel").value = String(state.lvlNow); $("lvlGoalSel").value = String(state.lvlGoal);
       $("lvlNowText").textContent = LVLS[state.lvlNow] || LVLS[2];
       $("lvlGoalText").textContent = LVLS[state.lvlGoal] || LVLS[4];
       $("lvlFill").style.width = `${Math.max(4, pct)}%`;
-      $("lvlStat").textContent = `Прогресс: ${pct}% · Слова: ${learned}/3000 · L/R точность: ${Math.round(lrAvg)}%`;
-      $("lvlNext").textContent = `Записей: ${state.logs.length}`;
+      $("lvlStat").textContent = `Прогресс: ${pct}% · Слова: ${learned}/3000 · Записей: ${state.logs.length}`;
+      $("lvlNext").textContent = `Средний Band: ${avgBand}`;
     };
+
     const save = () => {
       localStorage.setItem(STORE, JSON.stringify(state));
       $("streakVal").textContent = state.streak;
@@ -575,81 +687,129 @@
       updateLevelBar();
     };
     const touchStreak = () => { const t = today(); if (state.lastDay !== t) { state.streak = state.lastDay ? state.streak + 1 : 1; state.lastDay = t; } };
-    const words = (t) => (t.trim().match(/[A-Za-zА-Яа-яЁё0-9'-]+/g) || []).length;
 
-    function renderStats() {
-      const rows = [
-        ["Listening (50)", state.stats.ls],
-        ["Reading (50)", state.stats.rd],
-        ["Speaking (50)", state.stats.sp],
-        ["Writing Task 1/2", state.stats.wr]
-      ];
-      $("statsGrid").innerHTML = rows.map(([name, s]) => {
-        const p = accPct(s);
-        return `<div class="stat-box"><div class="muted">${esc(name)}</div><div class="stat-num">${p}%</div><div class="mini-track"><div class="mini-fill" style="width:${p}%;"></div></div><div class="muted">Верно: ${s.ok}/${s.total} · Band ~${s.total ? bandFromPct(p) : "—"}</div></div>`;
-      }).join("");
-      $("statsBody").innerHTML = rows.map(([name, s]) => {
-        const p = accPct(s);
-        return `<tr><td><b>${esc(name)}</b></td><td>${s.total}</td><td>${p}%</td><td>${s.total ? bandFromPct(p) : "—"}</td></tr>`;
-      }).join("");
-    }
+    // Speech queue for Listening sections
+    let speechTimer = null, isPlayingLs = false;
+    const stopLsSpeech = () => {
+      isPlayingLs = false;
+      clearTimeout(speechTimer);
+      if ("speechSynthesis" in window) window.speechSynthesis.cancel();
+      $("lsDot").classList.remove("live");
+      $("lsState").textContent = "Остановлено";
+    };
+    const playLsTurns = (turns, rate) => {
+      stopLsSpeech();
+      if (!("speechSynthesis" in window)) { $("lsState").textContent = "TTS недоступен — открой Скрипт"; return; }
+      isPlayingLs = true;
+      $("lsDot").classList.add("live");
+      let i = 0;
+      const nextTurn = () => {
+        if (!isPlayingLs || i >= turns.length) { stopLsSpeech(); $("lsState").textContent = "Завершено"; return; }
+        const turn = turns[i++];
+        $("lsState").textContent = `Реплика ${i}/${turns.length}`;
+        const u = new SpeechSynthesisUtterance(turn.text);
+        u.lang = turn.lang || "en-US";
+        u.rate = rate;
+        u.onend = () => { speechTimer = setTimeout(nextTurn, 380); };
+        u.onerror = () => { speechTimer = setTimeout(nextTurn, 250); };
+        window.speechSynthesis.speak(u);
+      };
+      nextTurn();
+    };
 
-    async function callProvider(prompt) {
-      if (state.ai.provider === "openai") {
-        const r = await fetch("https://api.openai.com/v1/chat/completions", { method: "POST", headers: { "Content-Type": "application/json", Authorization: `Bearer ${state.ai.key}` }, body: JSON.stringify({ model: "gpt-4o-mini", messages: [{ role: "user", content: prompt }] }) });
-        return (await r.json())?.choices?.[0]?.message?.content || "";
-      }
-      const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(state.ai.key)}`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ contents: [{ parts: [{ text: prompt }] }] }) });
-      return (await r.json())?.candidates?.[0]?.content?.parts?.[0]?.text || "";
-    }
-    async function askAi(text, sec, el) {
-      const clean = text.trim(); if (!clean) return;
-      if (!state.ai.key) { el.style.display = "grid"; el.innerHTML = `<div class="muted">Добавь ключ во вкладке «AI-ключ».</div>`; return; }
-      el.style.display = "grid"; el.innerHTML = `<div class="muted">AI проверяет...</div>`;
-      try {
-        const reply = await callProvider(`Коротко по-русски разбери ${sec}: правильный вариант + 1 причина. Текст: ${clean}`);
-        touchStreak(); state.logs.unshift({ type: `AI·${sec}`, text: clean, note: reply.slice(0, 200), at: new Date().toLocaleTimeString().slice(0,5) }); save();
-        el.innerHTML = `<div style="color:var(--cyan);white-space:pre-line;">${esc(reply)}</div>`;
-      } catch { el.innerHTML = `<div class="muted">Ошибка AI.</div>`; }
-    }
-
-    let view = "stats", lsIdx = 0, rdIdx = 0, spFilter = "all", spIdx = 0, t1Idx = 0, t2Idx = 0, vPage = 0, vTab = "all", rCat = "all", pTab = "prep";
-    const spPool = () => spFilter === "all" ? SP50 : SP50.filter((x) => x.part === ({ p1:"Part 1", p2:"Part 2", p3:"Part 3" })[spFilter]);
+    let view = "stats", lsIdx = 0, rdIdx = 0, spIdx = 0, t1Idx = 0, t2Idx = 0, vPage = 0, vTab = "all", pTab = "prep";
 
     function renderSubTabs() {
       const box = $("subTabs"); box.innerHTML = "";
-      if (view === "speaking") {
-        [["all","Все 50"],["p1","Part 1"],["p2","Part 2"],["p3","Part 3"]].forEach(([k,l]) => {
-          const b = document.createElement("button"); b.type = "button"; b.textContent = l; if (spFilter === k) b.classList.add("active");
-          b.onclick = () => { spFilter = k; spIdx = 0; renderSubTabs(); renderSp(); }; box.appendChild(b);
+      if (view === "listening") {
+        LISTENING_SETS.forEach((s, i) => {
+          const b = document.createElement("button"); b.type = "button"; b.textContent = s.sec; if (i === lsIdx) b.classList.add("active");
+          b.onclick = () => { stopLsSpeech(); lsIdx = i; renderSubTabs(); renderLs(); }; box.appendChild(b);
+        });
+      } else if (view === "reading") {
+        READING_SETS.forEach((s, i) => {
+          const b = document.createElement("button"); b.type = "button"; b.textContent = `Passage ${i+1}`; if (i === rdIdx) b.classList.add("active");
+          b.onclick = () => { rdIdx = i; renderSubTabs(); renderRd(); }; box.appendChild(b);
         });
       } else box.innerHTML = `<span style="padding:7px 12px;font-size:13px;font-weight:600;color:var(--accent);">${esc(view.toUpperCase())}</span>`;
     }
 
+    const paintChoiceQuestions = (container, questions, prefix) => {
+      container.innerHTML = questions.map((q, qi) => {
+        const inputType = q.type === "multi" ? "checkbox" : "radio";
+        return `<div class="q-card"><b>${esc(q.q)}</b><div class="opts">${q.opts.map((opt) => {
+          const val = opt.slice(0, 1);
+          const idVal = q.type === "tfng" ? opt : val;
+          return `<label class="opt"><input type="${inputType}" name="${prefix}_q${qi}" value="${esc(idVal)}" /><span>${esc(opt)}</span></label>`;
+        }).join("")}</div></div>`;
+      }).join("");
+    };
+
+    const gradeChoiceQuestions = (container, questions, prefix) => {
+      let ok = 0;
+      questions.forEach((q, qi) => {
+        const chosen = Array.from(container.querySelectorAll(`input[name="${prefix}_q${qi}"]:checked`)).map((el) => el.value).sort();
+        const expected = [...q.ans].sort();
+        if (chosen.length === expected.length && chosen.every((v, i) => v === expected[i])) ok++;
+      });
+      return { ok, total: questions.length };
+    };
+
+    function renderStats() {
+      const items = [
+        ["Listening", state.stats.ls],
+        ["Reading", state.stats.rd],
+        ["Speaking", state.stats.sp],
+        ["Writing", state.stats.wr]
+      ];
+      $("statsGrid").innerHTML = items.map(([name, s]) => {
+        const p = pctOf(s);
+        return `<div class="stat-box"><div class="muted">${esc(name)}</div><div class="stat-num">${p}%</div><div class="mini-track"><div class="mini-fill" style="width:${p}%;"></div></div><div class="muted">${s.ok}/${s.total} · Band ${bandOf(s)}</div></div>`;
+      }).join("");
+      $("statsBody").innerHTML = items.map(([name, s]) => `<tr><td><b>${esc(name)}</b></td><td>${s.ok} / ${s.total}</td><td>${pctOf(s)}%</td><td>${bandOf(s)}</td></tr>`).join("");
+    }
+
     function renderLs() {
-      const item = LISTENING_50[lsIdx % 50];
-      $("lsTag").textContent = `${item.sec.toUpperCase()} · ${lsIdx + 1}/50`; $("posVal").textContent = `${lsIdx + 1}/50`;
-      $("lsQ").textContent = item.q; $("lsRu").textContent = `Тема: ${item.title}`;
-      $("lsScriptBody").textContent = item.script; $("lsScriptDrawer").classList.remove("open"); $("lsRep").style.display = "none";
-      $("lsAcc").textContent = `${accPct(state.stats.ls)}%`;
+      const s = LISTENING_SETS[lsIdx % LISTENING_SETS.length];
+      $("posVal").textContent = `${lsIdx+1}/${LISTENING_SETS.length}`;
+      $("lsTag").textContent = s.sec; $("lsTitle").textContent = s.title;
+      $("lsAcc").textContent = `${pctOf(state.stats.ls)}%`;
+      $("lsScriptBody").textContent = s.script; $("lsScriptDrawer").classList.remove("open"); $("lsRep").style.display = "none";
+      paintChoiceQuestions($("lsQuestions"), s.questions, `ls_${lsIdx}`);
     }
     function renderRd() {
-      const item = READING_50[rdIdx % 50];
-      $("rdTag").textContent = `${item.tag} · ${rdIdx + 1}/50`; $("posVal").textContent = `${rdIdx + 1}/50`;
-      $("rdPassage").textContent = item.passage; $("rdQ").textContent = item.q;
-      $("rdHintBody").textContent = item.hint; $("rdHintDrawer").classList.remove("open"); $("rdRep").style.display = "none";
-      $("rdAcc").textContent = `${accPct(state.stats.rd)}%`;
+      const s = READING_SETS[rdIdx % READING_SETS.length];
+      $("posVal").textContent = `${rdIdx+1}/${READING_SETS.length}`;
+      $("rdTag").textContent = s.tag; $("rdTitle").textContent = s.title;
+      $("rdPassage").innerHTML = s.paras.map((p) => `<p>${esc(p)}</p>`).join("");
+      $("rdAcc").textContent = `${pctOf(state.stats.rd)}%`;
+      $("rdHintBody").textContent = s.hint; $("rdHintDrawer").classList.remove("open"); $("rdRep").style.display = "none";
+      paintChoiceQuestions($("rdQuestions"), s.questions, `rd_${rdIdx}`);
     }
     function renderSp() {
-      const p = spPool(), item = p[spIdx % p.length];
-      $("spTag").textContent = item.part.toUpperCase(); $("spPrompt").textContent = item.q; $("spRu").textContent = item.ru;
-      $("posVal").textContent = `${(spIdx % p.length) + 1}/${p.length}`;
-      $("spReps").textContent = `${Math.min(3, Number(state.repsMap[item.id] || 0))}/3`;
+      const item = SP50[spIdx % SP50.length];
+      $("posVal").textContent = `${spIdx+1}/50`;
+      $("spTag").textContent = item.part; $("spPrompt").textContent = item.q; $("spRu").textContent = item.ru;
+      $("spReps").textContent = `${Math.min(3, Number(state.repsMap[item.id]||0))}/3`;
       $("spGuideBody").innerHTML = `<div><b>Проще:</b> ${esc(item.simple)}</div><div><b>Норм:</b> ${esc(item.clean)}</div>`;
       $("spGuideDrawer").classList.remove("open"); $("repSp").style.display = "none";
+      const a = auditText($("spArea").value, 0, false);
+      $("spWords").textContent = String(a.wc); renderAuditStrip($("spAudit"), a);
     }
-    function renderT1() { const item = T1_50[t1Idx % 50]; $("t1Prompt").textContent = item.q; $("t1Ru").textContent = item.ru; $("posVal").textContent = `${t1Idx+1}/50`; $("t1GuideBody").textContent = item.plan; $("t1GuideDrawer").classList.remove("open"); $("repT1").style.display = "none"; }
-    function renderT2() { const item = T2_50[t2Idx % 50]; $("t2Prompt").textContent = item.q; $("t2Ru").textContent = item.ru; $("posVal").textContent = `${t2Idx+1}/50`; $("t2GuideBody").textContent = item.plan; $("t2GuideDrawer").classList.remove("open"); $("repT2").style.display = "none"; }
+    function renderT1() {
+      const item = T1_50[t1Idx % 50]; $("posVal").textContent = `${t1Idx+1}/50`;
+      $("t1Prompt").textContent = item.q; $("t1Ru").textContent = item.ru; $("t1GuideBody").textContent = item.plan;
+      $("t1GuideDrawer").classList.remove("open"); $("repT1").style.display = "none";
+      const a = auditText($("t1Area").value, 150, true);
+      $("w1").textContent = String(a.wc); $("s1").textContent = a.wc ? `${a.score}` : "—"; renderAuditStrip($("t1Audit"), a);
+    }
+    function renderT2() {
+      const item = T2_50[t2Idx % 50]; $("posVal").textContent = `${t2Idx+1}/50`;
+      $("t2Prompt").textContent = item.q; $("t2Ru").textContent = item.ru; $("t2GuideBody").textContent = item.plan;
+      $("t2GuideDrawer").classList.remove("open"); $("repT2").style.display = "none";
+      const a = auditText($("t2Area").value, 250, true);
+      $("w2").textContent = String(a.wc); $("s2").textContent = a.wc ? `${a.score}` : "—"; renderAuditStrip($("t2Audit"), a);
+    }
 
     function paintLearnedTable() {
       const wordsArr = Object.keys(state.vocab).filter((w) => state.vocab[w] === "learned");
@@ -675,12 +835,15 @@
       $("vocabList").querySelectorAll("button[data-w]").forEach((b) => (b.onclick = () => { state.vocab[decodeURIComponent(b.dataset.w)] = b.dataset.s; save(); renderVocab(); }));
     }
     function renderPacks() { $("packsList").innerHTML = (PACKS[pTab] || []).map(([t,r,e]) => `<div class="item"><div><b style="color:var(--accent);">${esc(t)}</b> — ${esc(r)}</div><div class="muted">Пример: ${esc(e)}</div></div>`).join(""); }
-    function renderRules() { const arr = rCat === "all" ? RULES : RULES.filter((r) => r.c === rCat); $("rulesList").innerHTML = arr.map((r) => `<div class="item"><b>${esc(r.t)}</b><div class="muted">${esc(r.d)}</div><div style="color:var(--cyan);">Пример: ${esc(r.e)}</div></div>`).join(""); }
+    function renderRules() { $("rulesList").innerHTML = RULES.map((r) => `<div class="item"><b>${esc(r.t)}</b><div class="muted">${esc(r.d)}</div></div>`).join(""); }
     function renderJournal() { $("journalList").innerHTML = state.logs.length ? state.logs.map((x) => `<div class="item"><div class="top"><span class="tag">${esc(x.type)}</span><span class="muted">${esc(x.at)}</span></div><div>${esc(x.text)}</div><div class="muted">${esc(x.note||"")}</div></div>`).join("") : '<div class="muted">Пока пусто.</div>'; }
 
     $("lvlNowSel").onchange = () => { state.lvlNow = Number($("lvlNowSel").value); save(); };
     $("lvlGoalSel").onchange = () => { state.lvlGoal = Number($("lvlGoalSel").value); save(); };
+    $("resetStatsBtn").onclick = () => { state.stats = { ls:safeStat(), rd:safeStat(), sp:safeStat(), wr:safeStat() }; save(); renderStats(); };
+
     document.querySelectorAll("#railNav button").forEach((b) => (b.onclick = () => {
+      stopLsSpeech();
       view = b.dataset.view;
       document.querySelectorAll("#railNav button").forEach((x) => x.classList.toggle("active", x === b));
       document.querySelectorAll(".view").forEach((v) => v.classList.toggle("active", v.id === "view-" + view));
@@ -690,37 +853,40 @@
       if (view === "vocab") renderVocab(); if (view === "packs") renderPacks(); if (view === "rules") renderRules(); if (view === "journal") renderJournal();
     }));
 
-    // Listening check + TTS
-    $("lsPlay").onclick = () => { if (!("speechSynthesis" in window)) return; const u = new SpeechSynthesisUtterance(LISTENING_50[lsIdx % 50].script); u.lang = "en-US"; window.speechSynthesis.cancel(); window.speechSynthesis.speak(u); };
-    $("lsStopAudio").onclick = () => { if ("speechSynthesis" in window) window.speechSynthesis.cancel(); };
+    // Listening events
+    $("lsPlay").onclick = () => playLsTurns(LISTENING_SETS[lsIdx % LISTENING_SETS.length].turns, Number($("lsRate").value) || 1);
+    $("lsStop").onclick = stopLsSpeech;
     $("lsScriptBtn").onclick = () => $("lsScriptDrawer").classList.toggle("open");
-    $("lsPrev").onclick = () => { lsIdx = (lsIdx - 1 + 50) % 50; renderLs(); };
-    $("lsNext").onclick = () => { lsIdx = (lsIdx + 1) % 50; renderLs(); };
-    $("lsChk").onclick = () => {
-      const item = LISTENING_50[lsIdx % 50], ans = norm($("lsAns").value); if (!ans) return;
-      const ok = item.ans.some((k) => ans === norm(k) || ans.includes(norm(k)));
-      state.stats.ls.total++; if (ok) state.stats.ls.ok++; touchStreak();
-      state.logs.unshift({ type: "LISTENING", text: `${item.q} → ${$("lsAns").value}`, note: ok ? "Верно" : `Эталон: ${item.ans[0]}`, at: new Date().toLocaleTimeString().slice(0,5) });
-      save(); renderLs();
-      $("lsRep").style.display = "grid"; $("lsRep").innerHTML = `<b style="color:${ok?"var(--accent)":"var(--bad)"};">${ok?"Верно":"Мимо"}</b> · Эталон: <b>${esc(item.ans[0])}</b>`;
+    $("lsPrev").onclick = () => { stopLsSpeech(); lsIdx = (lsIdx - 1 + LISTENING_SETS.length) % LISTENING_SETS.length; renderSubTabs(); renderLs(); };
+    $("lsNext").onclick = () => { stopLsSpeech(); lsIdx = (lsIdx + 1) % LISTENING_SETS.length; renderSubTabs(); renderLs(); };
+    $("lsGrade").onclick = () => {
+      const s = LISTENING_SETS[lsIdx % LISTENING_SETS.length];
+      const res = gradeChoiceQuestions($("lsQuestions"), s.questions, `ls_${lsIdx}`);
+      state.stats.ls.ok += res.ok; state.stats.ls.total += res.total; touchStreak();
+      state.logs.unshift({ type: "LISTENING", text: `${s.sec}: ${res.ok}/${res.total}`, note: s.title, at: new Date().toLocaleTimeString().slice(0,5) });
+      save(); $("lsAcc").textContent = `${pctOf(state.stats.ls)}%`;
+      $("lsRep").style.display = "grid"; $("lsRep").innerHTML = `<b>Результат: ${res.ok} / ${res.total}</b> · Ключи: ${esc(s.questions.map((q) => q.ans.join(",")).join(" | "))}`;
     };
-    $("lsAi").onclick = () => askAi(`Listening: ${LISTENING_50[lsIdx % 50].script} | Ответ: ${$("lsAns").value}`, "Listening", $("lsRep"));
 
-    // Reading check
+    // Reading events
     $("rdHintBtn").onclick = () => $("rdHintDrawer").classList.toggle("open");
-    $("rdPrev").onclick = () => { rdIdx = (rdIdx - 1 + 50) % 50; renderRd(); };
-    $("rdNext").onclick = () => { rdIdx = (rdIdx + 1) % 50; renderRd(); };
-    $("rdChk").onclick = () => {
-      const item = READING_50[rdIdx % 50], ans = norm($("rdAns").value); if (!ans) return;
-      const ok = ans.includes(norm(item.ans));
-      state.stats.rd.total++; if (ok) state.stats.rd.ok++; touchStreak();
-      state.logs.unshift({ type: "READING", text: `${item.q} → ${$("rdAns").value}`, note: ok ? "Верно" : `Ответ: ${item.ans}`, at: new Date().toLocaleTimeString().slice(0,5) });
-      save(); renderRd();
-      $("rdRep").style.display = "grid"; $("rdRep").innerHTML = `<b style="color:${ok?"var(--accent)":"var(--bad)"};">${ok?"Верно":"Мимо"}</b> · Ответ: <b>${esc(item.ans)}</b>`;
+    $("rdPrev").onclick = () => { rdIdx = (rdIdx - 1 + READING_SETS.length) % READING_SETS.length; renderSubTabs(); renderRd(); };
+    $("rdNext").onclick = () => { rdIdx = (rdIdx + 1) % READING_SETS.length; renderSubTabs(); renderRd(); };
+    $("rdGrade").onclick = () => {
+      const s = READING_SETS[rdIdx % READING_SETS.length];
+      const res = gradeChoiceQuestions($("rdQuestions"), s.questions, `rd_${rdIdx}`);
+      state.stats.rd.ok += res.ok; state.stats.rd.total += res.total; touchStreak();
+      state.logs.unshift({ type: "READING", text: `${s.title}: ${res.ok}/${res.total}`, note: s.tag, at: new Date().toLocaleTimeString().slice(0,5) });
+      save(); $("rdAcc").textContent = `${pctOf(state.stats.rd)}%`;
+      $("rdRep").style.display = "grid"; $("rdRep").innerHTML = `<b>Результат: ${res.ok} / ${res.total}</b> · Ключи: ${esc(s.questions.map((q) => q.ans.join(",")).join(" | "))}`;
     };
-    $("rdAi").onclick = () => askAi(`Reading: ${READING_50[rdIdx % 50].passage} | Вопрос: ${READING_50[rdIdx % 50].q} | Ответ: ${$("rdAns").value}`, "Reading", $("rdRep"));
 
-    // Mic + Speaking + Writing
+    // Live audit inputs
+    $("spArea").oninput = () => { const a = auditText($("spArea").value, 0, false); $("spWords").textContent = String(a.wc); renderAuditStrip($("spAudit"), a); };
+    $("t1Area").oninput = () => { const a = auditText($("t1Area").value, 150, true); $("w1").textContent = String(a.wc); $("s1").textContent = a.wc ? `${a.score}` : "—"; renderAuditStrip($("t1Audit"), a); };
+    $("t2Area").oninput = () => { const a = auditText($("t2Area").value, 250, true); $("w2").textContent = String(a.wc); $("s2").textContent = a.wc ? `${a.score}` : "—"; renderAuditStrip($("t2Audit"), a); };
+
+    // Mic + Deck
     const bars = Array.from({ length: 24 }, () => { const el = document.createElement("div"); el.className = "bar"; $("bars").appendChild(el); return el; });
     const audio = new Audio(); let audioUrl = "", rec = null, chunks = [], recog = null, ctx = null, raf = null, t0 = 0;
     const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
@@ -738,81 +904,105 @@
         const arr = new Uint8Array(an.frequencyBinCount); t0 = performance.now();
         const tick = () => { an.getByteFrequencyData(arr); $("recClock").textContent = `${((performance.now()-t0)/1000).toFixed(1)}s`; bars.forEach((b,i) => (b.style.height = `${Math.max(6, Math.round((arr[i%arr.length]/255)*28))}px`)); raf = requestAnimationFrame(tick); };
         tick(); rec.start();
-        if (SR) { recog = new SR(); recog.lang = $("langSelect").value; recog.interimResults = true; recog.continuous = true; recog.onresult = (e) => { $("spArea").value = Array.from(e.results).map((r) => r[0].transcript).join(" ").trim(); }; recog.start(); }
+        if (SR) { recog = new SR(); recog.lang = $("langSelect").value; recog.interimResults = true; recog.continuous = true; recog.onresult = (e) => { $("spArea").value = Array.from(e.results).map((r) => r[0].transcript).join(" ").trim(); $("spArea").dispatchEvent(new Event("input")); }; recog.start(); }
         $("recBtn").disabled = true; $("recBtn").classList.add("rec"); $("stopBtn").disabled = false; $("recStatus").textContent = "Запись...";
       } catch { $("recStatus").textContent = "Нет доступа"; }
     };
     $("stopBtn").onclick = () => { if (rec && rec.state !== "inactive") rec.stop(); if (recog) { try { recog.stop(); } catch {} recog = null; } $("recBtn").disabled = false; $("recBtn").classList.remove("rec"); $("stopBtn").disabled = true; };
-    $("speakSampleBtn").onclick = () => { if (!("speechSynthesis" in window)) return; const u = new SpeechSynthesisUtterance(spPool()[spIdx % spPool().length].clean); u.lang = $("langSelect").value; window.speechSynthesis.cancel(); window.speechSynthesis.speak(u); };
+    $("speakSampleBtn").onclick = () => { if (!("speechSynthesis" in window)) return; window.speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(SP50[spIdx % 50].clean); u.lang = $("langSelect").value; window.speechSynthesis.speak(u); };
     $("playBtn").onclick = () => { if (!audio.src) return; if (audio.paused) { audio.play(); $("playBtn").textContent = "❚❚"; } else { audio.pause(); $("playBtn").textContent = "▶"; } };
     $("trackBar").onclick = (e) => { if (!audio.duration) return; const r = e.currentTarget.getBoundingClientRect(); audio.currentTime = ((e.clientX-r.left)/r.width)*audio.duration; $("trackFill").style.width = `${(audio.currentTime/audio.duration)*100}%`; };
     audio.ontimeupdate = () => { if (audio.duration) { $("trackFill").style.width = `${(audio.currentTime/audio.duration)*100}%`; $("deckTime").textContent = `${String(Math.floor(audio.currentTime/60)).padStart(2,"0")}:${String(Math.floor(audio.currentTime%60)).padStart(2,"0")}`; } };
     audio.onended = () => ($("playBtn").textContent = "▶");
 
-    const commit = (sec, t, el, spItemId = "") => {
-      const c = t.trim(); if (!c) return;
-      const cleanOk = !/\bi like drink\b|\bi am agree\b|\bpeople is\b/i.test(c);
-      if (spItemId) { state.repsMap[spItemId] = Math.min(3, Number(state.repsMap[spItemId]||0) + 1); state.stats.sp.total++; if (cleanOk) state.stats.sp.ok++; renderSp(); }
-      else { state.stats.wr.total++; if (cleanOk) state.stats.wr.ok++; }
-      touchStreak(); state.logs.unshift({ type: sec, text: c, note: cleanOk ? "Норм" : "Есть шаблонная правка", at: new Date().toLocaleTimeString().slice(0,5) });
-      save(); el.style.display = "grid"; el.innerHTML = `<div><b>Принято:</b> ${esc(c)}</div><div class="muted">Слов: ${words(c)}</div>`;
+    const commitWritingOrSpeaking = (kind, text, minWords, el, spItem = null) => {
+      const clean = String(text || "").trim(); if (!clean) return;
+      const a = auditText(clean, minWords, !spItem);
+      touchStreak();
+      if (spItem) {
+        state.repsMap[spItem.id] = Math.min(3, Number(state.repsMap[spItem.id]||0) + 1);
+        state.stats.sp.total++; if (a.passed) state.stats.sp.ok++; renderSp();
+      } else {
+        state.stats.wr.total++; if (a.passed) state.stats.wr.ok++;
+      }
+      state.logs.unshift({ type: kind, text: clean, note: `Band ~${a.score} · ${a.flags.map((f)=>f.label).join(", ")}`, at: new Date().toLocaleTimeString().slice(0,5) });
+      save();
+      el.style.display = "grid";
+      el.innerHTML = `<div><b>Band ~${a.score}</b> · ${a.passed ? "Зачёт" : "Нужны правки"}</div><div class="muted">${esc(a.flags.map((f)=>f.label).join(" · "))}</div>`;
     };
+
     $("spGuideBtn").onclick = () => $("spGuideDrawer").classList.toggle("open");
-    $("spPrev").onclick = () => { spIdx = (spIdx-1+spPool().length)%spPool().length; renderSp(); };
-    $("spNext").onclick = () => { spIdx = (spIdx+1)%spPool().length; renderSp(); };
-    $("chkSp").onclick = () => commit("SPEAKING", $("spArea").value, $("repSp"), spPool()[spIdx % spPool().length].id);
-    $("aiSp").onclick = () => askAi($("spArea").value, "Speaking", $("repSp"));
+    $("spPrev").onclick = () => { spIdx = (spIdx-1+50)%50; renderSp(); };
+    $("spNext").onclick = () => { spIdx = (spIdx+1)%50; renderSp(); };
+    $("chkSp").onclick = () => commitWritingOrSpeaking("SPEAKING", $("spArea").value, 0, $("repSp"), SP50[spIdx % 50]);
 
     $("t1GuideBtn").onclick = () => $("t1GuideDrawer").classList.toggle("open");
     $("t1Prev").onclick = () => { t1Idx = (t1Idx-1+50)%50; renderT1(); };
     $("t1Next").onclick = () => { t1Idx = (t1Idx+1)%50; renderT1(); };
-    $("t1Area").oninput = () => ($("w1").textContent = words($("t1Area").value));
-    $("chkT1").onclick = () => commit("TASK 1", $("t1Area").value, $("repT1"));
-    $("aiT1").onclick = () => askAi($("t1Area").value, "Task 1", $("repT1"));
+    $("chkT1").onclick = () => commitWritingOrSpeaking("TASK 1", $("t1Area").value, 150, $("repT1"));
 
     $("t2GuideBtn").onclick = () => $("t2GuideDrawer").classList.toggle("open");
     $("t2Prev").onclick = () => { t2Idx = (t2Idx-1+50)%50; renderT2(); };
     $("t2Next").onclick = () => { t2Idx = (t2Idx+1)%50; renderT2(); };
-    $("t2Area").oninput = () => ($("w2").textContent = words($("t2Area").value));
-    $("chkT2").onclick = () => commit("TASK 2", $("t2Area").value, $("repT2"));
-    $("aiT2").onclick = () => askAi($("t2Area").value, "Task 2", $("repT2"));
+    $("chkT2").onclick = () => commitWritingOrSpeaking("TASK 2", $("t2Area").value, 250, $("repT2"));
 
     $("vSearch").oninput = () => { vPage = 0; renderVocab(); };
     document.querySelectorAll("#vTabs button").forEach((b) => (b.onclick = () => { vTab = b.dataset.vt; vPage = 0; document.querySelectorAll("#vTabs button").forEach((x) => x.classList.toggle("primary", x === b)); renderVocab(); }));
     $("vPrev").onclick = () => { vPage = Math.max(0, vPage-1); renderVocab(); };
     $("vNext").onclick = () => { vPage++; renderVocab(); };
     document.querySelectorAll("#pTabs button").forEach((b) => (b.onclick = () => { pTab = b.dataset.p; document.querySelectorAll("#pTabs button").forEach((x) => x.classList.toggle("primary", x === b)); renderPacks(); }));
-    document.querySelectorAll("#rTabs button").forEach((b) => (b.onclick = () => { rCat = b.dataset.r; document.querySelectorAll("#rTabs button").forEach((x) => x.classList.toggle("primary", x === b)); renderRules(); }));
 
     $("clrLogs").onclick = () => { state.logs = []; save(); renderJournal(); };
-    $("expBtn").onclick = () => { const url = URL.createObjectURL(new Blob([JSON.stringify(state, null, 2)], { type: "application/json" })); const a = document.createElement("a"); a.href = url; a.download = "bandshift-backup.json"; a.click(); setTimeout(() => URL.revokeObjectURL(url), 1000); };
+    $("expBtn").onclick = () => { const url = URL.createObjectURL(new Blob([JSON.stringify(state, null, 2)], { type: "application/json" })); const a = document.createElement("a"); a.href = url; a.download = "bandshift-v8-backup.json"; a.click(); setTimeout(() => URL.revokeObjectURL(url), 1000); };
     $("impBtn").onclick = () => $("impFile").click();
     $("impFile").onchange = (e) => {
       const f = e.target.files?.[0]; if (!f) return;
       const r = new FileReader(); r.onload = () => {
         try {
           const d = JSON.parse(String(r.result||"{}"));
-          if (d.vocab) state.vocab = d.vocab; if (Array.isArray(d.logs)) state.logs = d.logs.slice(0,140);
-          if (d.repsMap) state.repsMap = d.repsMap; if (d.stats) state.stats = d.stats;
+          if (d.vocab) state.vocab = d.vocab; if (Array.isArray(d.logs)) state.logs = d.logs.slice(0,160);
+          if (d.repsMap) state.repsMap = d.repsMap;
+          if (d.stats) state.stats = { ls:safeStat(d.stats.ls), rd:safeStat(d.stats.rd), sp:safeStat(d.stats.sp), wr:safeStat(d.stats.wr) };
           save(); renderStats();
         } catch {}
       }; r.readAsText(f);
     };
+
+    async function callProvider(prompt) {
+      if (state.ai.provider === "openai") {
+        const r = await fetch("https://api.openai.com/v1/chat/completions", { method: "POST", headers: { "Content-Type": "application/json", Authorization: `Bearer ${state.ai.key}` }, body: JSON.stringify({ model: "gpt-4o-mini", messages: [{ role: "user", content: prompt }] }) });
+        return (await r.json())?.choices?.[0]?.message?.content || "";
+      }
+      const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(state.ai.key)}`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ contents: [{ parts: [{ text: prompt }] }] }) });
+      return (await r.json())?.candidates?.[0]?.content?.parts?.[0]?.text || "";
+    }
+    const askAi = async (text, sec, el) => {
+      const clean = String(text || "").trim(); if (!clean) return;
+      if (!state.ai.key) { el.style.display = "grid"; el.innerHTML = `<div class="muted">Добавь ключ во вкладке «AI-ключ».</div>`; return; }
+      el.style.display = "grid"; el.innerHTML = `<div class="muted">AI проверяет...</div>`;
+      try { const reply = await callProvider(`Жёсткий репетитор IELTS (${sec}): ошибки + исправленный вариант.`); touchStreak(); state.logs.unshift({ type: `AI·${sec}`, text: clean.slice(0,160), note: reply.slice(0,200), at: new Date().toLocaleTimeString().slice(0,5) }); save(); el.innerHTML = `<div style="color:var(--cyan);white-space:pre-line;">${esc(reply)}</div>`; }
+      catch { el.innerHTML = `<div class="muted">Ошибка AI.</div>`; }
+    };
+    $("lsAi").onclick = () => askAi(LISTENING_SETS[lsIdx%LISTENING_SETS.length].script, "Listening", $("lsRep"));
+    $("rdAi").onclick = () => askAi(READING_SETS[rdIdx%READING_SETS.length].paras.join(" "), "Reading", $("rdRep"));
+    $("aiSp").onclick = () => askAi($("spArea").value, "Speaking", $("repSp"));
+    $("aiT1").onclick = () => askAi($("t1Area").value, "Task 1", $("repT1"));
+    $("aiT2").onclick = () => askAi($("t2Area").value, "Task 2", $("repT2"));
 
     const syncAiFab = () => { const isOa = state.ai.provider === "openai"; $("aiFabIcon").innerHTML = isOa ? SVG_OPENAI : SVG_GEMINI; $("aiDrawerTag").textContent = `AI · ${isOa?"OPENAI":"GEMINI"}`; $("aiStatus").textContent = state.ai.key ? "Ключ сохранён." : "Локальный режим."; };
     $("aiProvider").value = state.ai.provider; $("aiKey").value = state.ai.key;
     $("saveAi").onclick = () => { state.ai = { provider: $("aiProvider").value, key: $("aiKey").value.trim() }; save(); syncAiFab(); };
     $("delAi").onclick = () => { state.ai.key = ""; $("aiKey").value = ""; save(); syncAiFab(); };
 
-    const paintChat = () => { $("aiMsgs").innerHTML = state.aiChat.length ? state.aiChat.map((m) => `<div class="ai-msg ${m.role}">${esc(m.text)}</div>`).join("") : '<div class="muted">Спроси про текущий тест или ответ.</div>'; $("aiMsgs").scrollTop = $("aiMsgs").scrollHeight; };
+    const paintChat = () => { $("aiMsgs").innerHTML = state.aiChat.length ? state.aiChat.map((m) => `<div class="ai-msg ${m.role}">${esc(m.text)}</div>`).join("") : '<div class="muted">Спроси про текущий тест или эссе.</div>'; $("aiMsgs").scrollTop = $("aiMsgs").scrollHeight; };
     const sendChat = async (customText) => {
       const text = String(customText ?? $("aiInput").value).trim(); if (!text) return;
       if (!customText) $("aiInput").value = "";
       state.aiChat.push({ role: "u", text }); save(); paintChat();
       if (!state.ai.key) { state.aiChat.push({ role: "a", text: "Добавь ключ во вкладке «AI-ключ»." }); save(); paintChat(); return; }
-      const ctx = view === "listening" ? `Listening: ${LISTENING_50[lsIdx%50].script} | Ответ: ${$("lsAns").value}` : view === "reading" ? `Reading: ${READING_50[rdIdx%50].passage} | Ответ: ${$("rdAns").value}` : `Раздел: ${view}`;
+      const ctx = view === "task2" ? $("t2Area").value : view === "task1" ? $("t1Area").value : view === "speaking" ? $("spArea").value : view === "reading" ? READING_SETS[rdIdx%READING_SETS.length].paras.join(" ") : LISTENING_SETS[lsIdx%LISTENING_SETS.length].script;
       const hist = state.aiChat.slice(-8).map((m) => `${m.role==="u"?"User":"AI"}: ${m.text}`).join("\n");
-      try { const reply = await callProvider(`Короткий репетитор английского. ${ctx}\n${hist}\nВопрос: ${text}`); state.aiChat.push({ role: "a", text: reply || "Пусто." }); }
+      try { const reply = await callProvider(`Короткий разбор IELTS. Раздел: ${view}. Контекст: ${ctx.slice(0,800)}\n${hist}\nВопрос: ${text}`); state.aiChat.push({ role: "a", text: reply || "Пусто." }); }
       catch { state.aiChat.push({ role: "a", text: "Ошибка запроса." }); }
       state.aiChat = state.aiChat.slice(-40); save(); paintChat();
     };
