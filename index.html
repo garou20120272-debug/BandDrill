@@ -3,17 +3,20 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>BandShift Studio</title>
+  <title>BandShift — IELTS Practice Studio</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%230b1114'/%3E%3Cpath d='M18 42V22h14c6 0 10 3.5 10 8.5 0 4.2-2.7 7-6.8 8l7.3 11.5h-9.2l-6-10.2H26V42h-8zm8-17v7.5h5.8c2.6 0 4.2-1.3 4.2-3.7 0-2.5-1.6-3.8-4.2-3.8H26z' fill='%2334d399'/%3E%3C/svg%3E" />
   <style>
     :root {
-      --bg: #070a0d;
-      --panel: #0e1419;
-      --panel-2: #141d24;
+      --bg: #070b0e;
+      --surface: #0e151a;
+      --surface-2: #141e25;
       --line: rgba(255, 255, 255, 0.08);
-      --text: #f3f6f8;
-      --muted: #8fa0ad;
+      --line-strong: rgba(52, 211, 153, 0.32);
+      --text: #f1f6f8;
+      --muted: #8a9ba8;
       --accent: #34d399;
-      --accent-2: #22d3ee;
+      --accent-dark: #052e20;
+      --cyan: #22d3ee;
       --warn: #fbbf24;
       --bad: #f87171;
       --ease: cubic-bezier(0.22, 1, 0.36, 1);
@@ -21,46 +24,40 @@
 
     * { box-sizing: border-box; margin: 0; padding: 0; }
     body {
-      background:
-        radial-gradient(900px 500px at 15% -10%, rgba(52, 211, 153, 0.14), transparent 60%),
-        radial-gradient(700px 420px at 90% 0%, rgba(34, 211, 238, 0.10), transparent 55%),
-        var(--bg);
-      color: var(--text);
-      font-family: "Inter", system-ui, -apple-system, sans-serif;
       min-height: 100vh;
+      color: var(--text);
+      font-family: Inter, system-ui, -apple-system, sans-serif;
+      background:
+        radial-gradient(820px 440px at 12% -8%, rgba(52, 211, 153, 0.16), transparent 62%),
+        radial-gradient(680px 420px at 92% 4%, rgba(34, 211, 238, 0.10), transparent 58%),
+        var(--bg);
       display: grid;
-      grid-template-columns: 220px 1fr;
+      grid-template-columns: 228px 1fr;
     }
 
     .rail {
+      background: rgba(11, 17, 21, 0.78);
+      backdrop-filter: blur(14px);
       border-right: 1px solid var(--line);
-      padding: 24px 14px;
+      padding: 22px 14px;
       display: flex;
       flex-direction: column;
       gap: 24px;
-      background: rgba(10, 14, 18, 0.72);
-      backdrop-filter: blur(14px);
+      position: sticky;
+      top: 0;
+      height: 100vh;
     }
-    .logo {
-      font-weight: 800;
-      letter-spacing: -0.03em;
-      font-size: 19px;
-      padding: 0 10px;
+
+    .brand {
       display: flex;
       align-items: center;
       gap: 10px;
+      padding: 0 10px;
+      font-weight: 800;
+      font-size: 18px;
+      letter-spacing: -0.03em;
     }
-    .pulse {
-      width: 9px; height: 9px; border-radius: 50%;
-      background: var(--accent);
-      box-shadow: 0 0 0 0 rgba(52, 211, 153, 0.7);
-      animation: pulse 2.2s infinite;
-    }
-    @keyframes pulse {
-      0% { box-shadow: 0 0 0 0 rgba(52, 211, 153, 0.65); }
-      70% { box-shadow: 0 0 0 10px rgba(52, 211, 153, 0); }
-      100% { box-shadow: 0 0 0 0 rgba(52, 211, 153, 0); }
-    }
+    .brand svg { width: 26px; height: 26px; flex: 0 0 auto; }
 
     .nav { display: flex; flex-direction: column; gap: 4px; }
     .nav button {
@@ -71,421 +68,678 @@
       color: var(--muted);
       font-size: 14px;
       font-weight: 500;
-      transition: transform 0.25s var(--ease), background 0.25s var(--ease), color 0.2s;
+      transition: transform 0.22s var(--ease), background 0.22s var(--ease), color 0.2s;
     }
-    .nav button:hover { color: var(--text); transform: translateX(3px); background: rgba(255,255,255,0.03); }
+    .nav button:hover { color: var(--text); background: rgba(255,255,255,0.04); transform: translateX(3px); }
     .nav button.active {
       color: var(--text);
       background: linear-gradient(90deg, rgba(52,211,153,0.16), rgba(34,211,238,0.05));
-      border: 1px solid rgba(52,211,153,0.28);
+      border: 1px solid var(--line-strong);
     }
 
-    .wrap { padding: 28px; max-width: 920px; width: 100%; display: grid; gap: 20px; align-content: start; }
-    .head { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
-    .chips { display: flex; gap: 8px; flex-wrap: wrap; }
-    .chip {
+    .rail-foot {
+      margin-top: auto;
+      padding: 12px;
+      border-top: 1px solid var(--line);
+      font-size: 12px;
+      color: var(--muted);
+      display: grid;
+      gap: 6px;
+    }
+
+    .main { padding: 26px 28px; max-width: 980px; width: 100%; display: grid; gap: 18px; align-content: start; }
+
+    .topbar { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
+    .tracks {
+      display: flex;
+      gap: 4px;
+      padding: 4px;
+      border-radius: 12px;
+      background: var(--surface);
       border: 1px solid var(--line);
-      background: var(--panel);
+      flex-wrap: wrap;
+    }
+    .tracks button {
+      all: unset;
+      cursor: pointer;
+      padding: 8px 12px;
+      border-radius: 8px;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--muted);
+      transition: background 0.2s var(--ease), color 0.2s;
+    }
+    .tracks button.active { background: var(--surface-2); color: var(--accent); }
+
+    .metrics { display: flex; gap: 8px; flex-wrap: wrap; }
+    .pill {
       padding: 7px 12px;
       border-radius: 999px;
+      background: var(--surface);
+      border: 1px solid var(--line);
       font-size: 12px;
       color: var(--muted);
     }
-    .chip b { color: var(--text); margin-left: 4px; }
-
-    .tabs { display: flex; gap: 6px; flex-wrap: wrap; background: var(--panel); padding: 5px; border-radius: 12px; border: 1px solid var(--line); width: fit-content; }
-    .tabs button {
-      all: unset; cursor: pointer; padding: 8px 13px; border-radius: 8px; font-size: 13px; font-weight: 600; color: var(--muted);
-      transition: background 0.25s var(--ease), color 0.2s;
-    }
-    .tabs button.active { background: var(--panel-2); color: var(--accent); }
+    .pill b { color: var(--text); margin-left: 4px; }
 
     .view { display: none; }
-    .view.active { display: grid; gap: 16px; animation: rise 0.35s var(--ease); }
-    @keyframes rise {
-      from { opacity: 0; transform: translateY(10px); }
+    .view.active { display: grid; gap: 16px; animation: fadeUp 0.32s var(--ease); }
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(8px); }
       to { opacity: 1; transform: translateY(0); }
     }
 
     .card {
-      background: linear-gradient(180deg, rgba(20,29,36,0.72), rgba(14,20,25,0.92));
+      background: linear-gradient(180deg, rgba(20,30,37,0.78), rgba(14,21,26,0.95));
       border: 1px solid var(--line);
       border-radius: 18px;
-      padding: 24px;
+      padding: 22px;
       display: grid;
-      gap: 16px;
-      transition: border-color 0.25s var(--ease);
+      gap: 14px;
     }
-    .prompt { font-size: 20px; line-height: 1.45; font-weight: 600; letter-spacing: -0.015em; }
-    .hint { font-size: 14px; color: var(--muted); line-height: 1.5; }
+    .card-top { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
+    .tag {
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--accent);
+      background: rgba(52, 211, 153, 0.12);
+      border: 1px solid rgba(52, 211, 153, 0.25);
+      padding: 4px 10px;
+      border-radius: 999px;
+    }
+    .clock { font-variant-numeric: tabular-nums; font-weight: 800; font-size: 18px; color: var(--cyan); }
+    .clock.warn { color: var(--warn); }
+
+    .prompt { font-size: 20px; line-height: 1.42; font-weight: 650; letter-spacing: -0.015em; }
+    .muted { color: var(--muted); font-size: 14px; line-height: 1.5; }
 
     .row { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
     .btn {
-      cursor: pointer; border: 1px solid var(--line); background: var(--panel-2); color: var(--text);
-      padding: 10px 15px; border-radius: 11px; font-size: 13px; font-weight: 600;
-      transition: transform 0.18s var(--ease), background 0.2s, border-color 0.2s;
+      cursor: pointer;
+      border: 1px solid var(--line);
+      background: var(--surface-2);
+      color: var(--text);
+      padding: 10px 14px;
+      border-radius: 11px;
+      font-size: 13px;
+      font-weight: 600;
+      transition: transform 0.16s var(--ease), border-color 0.2s, background 0.2s;
     }
-    .btn:hover { transform: translateY(-1px); border-color: rgba(255,255,255,0.2); }
-    .btn:active { transform: translateY(0) scale(0.98); }
-    .btn.go { background: var(--accent); border-color: var(--accent); color: #04140e; }
+    .btn:hover:not(:disabled) { transform: translateY(-1px); border-color: rgba(255,255,255,0.22); }
+    .btn:active:not(:disabled) { transform: scale(0.98); }
+    .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+    .btn.primary { background: var(--accent); border-color: var(--accent); color: var(--accent-dark); }
     .btn.rec { background: rgba(248,113,113,0.18); border-color: var(--bad); color: #fecaca; }
 
-    .drawer {
-      display: grid; grid-template-rows: 0fr; transition: grid-template-rows 0.35s var(--ease);
-    }
+    .drawer { display: grid; grid-template-rows: 0fr; transition: grid-template-rows 0.34s var(--ease); }
     .drawer.open { grid-template-rows: 1fr; }
     .drawer > div { overflow: hidden; }
-    .analysis {
-      margin-top: 6px; padding: 16px; border-radius: 12px;
-      background: rgba(7, 10, 13, 0.72); border: 1px solid rgba(52, 211, 153, 0.25);
-      display: grid; gap: 8px; font-size: 14px; line-height: 1.55;
+    .panel-box {
+      margin-top: 4px;
+      padding: 15px;
+      border-radius: 12px;
+      background: rgba(7, 11, 14, 0.72);
+      border: 1px solid var(--line-strong);
+      display: grid;
+      gap: 8px;
+      font-size: 14px;
+      line-height: 1.55;
     }
 
-    textarea, input, select {
-      width: 100%; background: #090d11; border: 1px solid var(--line); color: var(--text);
-      border-radius: 12px; padding: 12px; font-size: 14px; outline: none; transition: border-color 0.2s;
+    textarea, select {
+      width: 100%;
+      background: #080d10;
+      border: 1px solid var(--line);
+      color: var(--text);
+      border-radius: 12px;
+      padding: 12px;
+      font-size: 14px;
+      outline: none;
+      transition: border-color 0.2s;
     }
-    textarea:focus, input:focus, select:focus { border-color: var(--accent); }
+    textarea:focus, select:focus { border-color: var(--accent); }
 
-    .log-item {
-      padding: 14px; border-radius: 12px; border: 1px solid var(--line);
-      background: rgba(9, 13, 17, 0.65); display: grid; gap: 6px; font-size: 13px;
+    /* Live Mic Meter */
+    .meter-wrap {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 12px;
+      align-items: center;
+      padding: 12px 14px;
+      border-radius: 12px;
+      background: #080d10;
+      border: 1px solid var(--line);
     }
-    .tag { font-size: 11px; color: var(--accent-2); font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; }
-    audio { width: 100%; height: 36px; border-radius: 8px; }
+    .bars { display: flex; gap: 4px; align-items: flex-end; height: 34px; }
+    .bar {
+      width: 6px;
+      height: 6px;
+      border-radius: 4px;
+      background: rgba(52, 211, 153, 0.28);
+      transition: height 0.08s linear, background 0.15s;
+    }
+    .status { font-size: 12px; font-weight: 600; color: var(--muted); }
+    .status.live { color: var(--bad); }
+    audio { width: 100%; height: 38px; border-radius: 10px; }
 
-    @media (max-width: 780px) {
+    .checks { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 8px; }
+    .check {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 9px 12px;
+      border-radius: 10px;
+      background: #080d10;
+      border: 1px solid var(--line);
+      font-size: 13px;
+      cursor: pointer;
+    }
+    .check input { width: auto; accent-color: var(--accent); }
+
+    .report-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+    .mini { padding: 11px; border-radius: 10px; background: var(--surface-2); border: 1px solid var(--line); }
+    .mini span { display: block; font-size: 11px; color: var(--muted); }
+    .mini b { font-size: 18px; }
+
+    .log-card {
+      padding: 14px;
+      border-radius: 12px;
+      background: #080d10;
+      border: 1px solid var(--line);
+      display: grid;
+      gap: 6px;
+      font-size: 13px;
+    }
+
+    @media (max-width: 820px) {
       body { grid-template-columns: 1fr; }
-      .rail { border-right: none; border-bottom: 1px solid var(--line); padding: 14px; gap: 12px; }
+      .rail { position: static; height: auto; border-right: none; border-bottom: 1px solid var(--line); padding: 14px; gap: 12px; }
       .nav { flex-direction: row; overflow-x: auto; }
       .nav button { white-space: nowrap; }
-      .wrap { padding: 16px; }
+      .rail-foot { display: none; }
+      .main { padding: 16px; }
+      .report-grid { grid-template-columns: 1fr; }
     }
   </style>
 </head>
 <body>
   <aside class="rail">
-    <div class="logo"><span class="pulse"></span>BandShift</div>
+    <div class="brand">
+      <svg viewBox="0 0 64 64" aria-hidden="true">
+        <rect width="64" height="64" rx="16" fill="#101a20"/>
+        <path d="M18 42V22h14c6 0 10 3.5 10 8.5 0 4.2-2.7 7-6.8 8l7.3 11.5h-9.2l-6-10.2H26V42h-8zm8-17v7.5h5.8c2.6 0 4.2-1.3 4.2-3.7 0-2.5-1.6-3.8-4.2-3.8H26z" fill="#34d399"/>
+      </svg>
+      <span>BandShift</span>
+    </div>
     <nav class="nav" id="railNav">
       <button type="button" class="active" data-view="practice">Практика</button>
-      <button type="button" data-view="voice">Голос и разбор</button>
-      <button type="button" data-view="journal">Журнал ошибок</button>
+      <button type="button" data-view="voice">Микрофон</button>
+      <button type="button" data-view="journal">Журнал</button>
     </nav>
+    <div class="rail-foot">
+      <span>Локальное хранилище</span>
+      <div class="row">
+        <button type="button" class="btn" id="exportBtn" style="padding:6px 10px;font-size:12px;">Экспорт</button>
+        <button type="button" class="btn" id="importBtn" style="padding:6px 10px;font-size:12px;">Импорт</button>
+        <input type="file" id="importInput" accept=".json,application/json" hidden />
+      </div>
+    </div>
   </aside>
 
-  <main class="wrap">
-    <header class="head">
-      <div class="tabs" id="trackTabs">
-        <button type="button" class="active" data-track="p1">Speaking P1</button>
-        <button type="button" data-track="p2">Speaking P2</button>
-        <button type="button" class="active" style="display:none"></button>
-        <button type="button" data-track="p3">Speaking P3</button>
+  <main class="main">
+    <header class="topbar">
+      <div class="tracks" id="trackTabs">
+        <button type="button" class="active" data-track="p1">Part 1</button>
+        <button type="button" data-track="p2">Part 2</button>
+        <button type="button" data-track="p3">Part 3</button>
         <button type="button" data-track="t1">Task 1</button>
         <button type="button" data-track="t2">Task 2</button>
       </div>
-      <div class="chips">
-        <div class="chip">Задание: <b id="idxLabel">1/2</b></div>
-        <div class="chip">Записей: <b id="logCount">0</b></div>
+      <div class="metrics">
+        <div class="pill">Карточка: <b id="idxMetric">1/3</b></div>
+        <div class="pill">Слов: <b id="wordsMetric">0</b></div>
+        <div class="pill">Записей: <b id="logsMetric">0</b></div>
       </div>
     </header>
 
     <!-- PRACTICE -->
     <section id="view-practice" class="view active">
-      <div class="card">
-        <span class="tag" id="trackTag">SPEAKING PART 1</span>
-        <div class="prompt" id="promptEl"></div>
-        <div class="hint" id="hintEl"></div>
-
+      <article class="card">
+        <div class="card-top">
+          <span class="tag" id="trackTag">SPEAKING PART 1</span>
+          <div class="row">
+            <span class="clock" id="sectionClock">00:35</span>
+            <button type="button" class="btn" id="clockToggleBtn">Таймер</button>
+          </div>
+        </div>
+        <div class="prompt" id="promptText"></div>
+        <div class="muted" id="hintText"></div>
         <div class="row">
-          <button type="button" class="btn go" id="toggleAnalysisBtn">Разбор и структура</button>
+          <button type="button" class="btn primary" id="guideBtn">Структура и пример</button>
           <button type="button" class="btn" id="prevBtn">← Назад</button>
           <button type="button" class="btn" id="nextBtn">Дальше →</button>
         </div>
-
-        <div class="drawer" id="analysisDrawer">
-          <div>
-            <div class="analysis" id="analysisBody"></div>
-          </div>
+        <div class="drawer" id="guideDrawer">
+          <div><div class="panel-box" id="guideBody"></div></div>
         </div>
-      </div>
+      </article>
 
-      <div class="card">
-        <span class="tag">ЧЕРНОВИК / ОТВЕТ</span>
-        <textarea id="draftInput" rows="4" placeholder="Напиши короткий ответ или тезисы (для Task 1 / Task 2 / Part 2)..."></textarea>
+      <article class="card">
+        <div class="card-top">
+          <span class="tag">ЧЕРНОВИК / ОТВЕТ</span>
+          <span class="muted" id="targetLenHint">Цель: 25–45 слов</span>
+        </div>
+        <textarea id="draftArea" rows="4" placeholder="Пиши ответ или тезисы — разбор проверит длину, повторы и слабые слова..."></textarea>
         <div class="row">
-          <button type="button" class="btn go" id="checkDraftBtn">Проверить текст и сохранить в журнал</button>
+          <button type="button" class="btn primary" id="analyzeDraftBtn">Разобрать и сохранить</button>
+          <button type="button" class="btn" id="clearDraftBtn">Очистить</button>
         </div>
-      </div>
+        <div class="panel-box" id="draftReport" style="display:none;"></div>
+      </article>
     </section>
 
     <!-- VOICE -->
     <section id="view-voice" class="view">
-      <div class="card">
-        <span class="tag">МИКРОФОН + САМОПРОВЕРКА</span>
-        <div class="prompt" id="voicePrompt"></div>
+      <article class="card">
+        <div class="card-top">
+          <span class="tag">ЗАПИСЬ И АНАЛИЗ РЕЧИ</span>
+          <select id="langSelect" style="width:auto;padding:7px 10px;font-size:12px;">
+            <option value="en-US">English (US)</option>
+            <option value="en-GB">English (UK)</option>
+          </select>
+        </div>
+        <div class="prompt" id="voicePromptText"></div>
+
+        <div class="meter-wrap">
+          <div class="bars" id="bars"></div>
+          <div class="row">
+            <span class="clock" id="recClock">00.0s</span>
+            <span class="status" id="recStatus">Готов к записи</span>
+          </div>
+        </div>
+
         <div class="row">
-          <button type="button" class="btn go" id="recBtn">Записать голос</button>
+          <button type="button" class="btn primary" id="startRecBtn">Начать запись</button>
           <button type="button" class="btn" id="stopRecBtn" disabled>Стоп</button>
-          <button type="button" class="btn" id="voiceNextBtn">Следующий вопрос</button>
+          <button type="button" class="btn" id="voicePrevBtn">← Вопрос</button>
+          <button type="button" class="btn" id="voiceNextBtn">Вопрос →</button>
         </div>
-        <audio id="player" controls></audio>
-        <textarea id="transcriptBox" rows="3" placeholder="Сюда попадёт распознанная речь (или вставь сам, если браузер не даёт STT)..."></textarea>
+
+        <audio id="audioPreview" controls></audio>
+        <textarea id="speechText" rows="3" placeholder="Распознанный текст появится здесь (или вставь свой вариант для проверки)..."></textarea>
+
+        <div class="checks" id="selfChecks">
+          <label class="check"><input type="checkbox" data-c="fluency" /> Без долгих пауз</label>
+          <label class="check"><input type="checkbox" data-c="vocab" /> Точные слова</label>
+          <label class="check"><input type="checkbox" data-c="grammar" /> Формы времён</label>
+          <label class="check"><input type="checkbox" data-c="pron" /> Чёткий акцент</label>
+        </div>
+
         <div class="row">
-          <button type="button" class="btn go" id="analyzeSpeechBtn">Разобрать речь и записать огрехи</button>
+          <button type="button" class="btn primary" id="analyzeSpeechBtn">Разобрать речь</button>
         </div>
-        <div class="analysis" id="speechReport" style="display:none;"></div>
-      </div>
+        <div class="panel-box" id="speechReport" style="display:none;"></div>
+      </article>
     </section>
 
-    <!-- JOURNAL (только накопленные ошибки, без авто-списков снизу) -->
+    <!-- JOURNAL -->
     <section id="view-journal" class="view">
-      <div class="card">
-        <div class="head">
-          <span class="tag">НАКОПЛЕННЫЕ ОШИБКИ</span>
-          <button type="button" class="btn" id="clearJournalBtn">Очистить</button>
+      <article class="card">
+        <div class="card-top">
+          <span class="tag">НАКОПЛЕННЫЕ ОГРЕХИ</span>
+          <button type="button" class="btn" id="clearJournalBtn">Очистить журнал</button>
         </div>
-        <div id="journalList" style="display:grid; gap:10px;"></div>
-      </div>
+        <div id="journalList" style="display:grid;gap:10px;"></div>
+      </article>
     </section>
   </main>
 
   <script>
     "use strict";
 
-    // Убираем случайный скрытый дубль кнопки
-    const trackTabsEl = document.getElementById("trackTabs");
-    [...trackTabsEl.children].forEach((el) => { if (!el.dataset.track) el.remove(); });
-
-    const BANK = {
-      p1: [
-        {
-          q: "Do you prefer mornings or evenings?",
-          hint: "Лёгкий старт: 2 предложения, без сложных терминов.",
-          strong: "I’m more of an evening person. I focus better when it’s quiet, though mornings are fine for simple tasks.",
-          checks: ["Не отвечай одним словом (Yes/Evenings).", "Добавь 1 короткую причину."]
-        },
-        {
-          q: "How often do you listen to music?",
-          hint: "Скажи частоту и контекст.",
-          strong: "Almost every day—usually while working out or editing on my computer.",
-          checks: ["Используй живую частоту (almost every day / on and off)."]
-        }
-      ],
-      p2: [
-        {
-          q: "Describe a skill you want to get better at. (1–2 min)",
-          hint: "Что за навык, как учишься сейчас, зачем он нужен.",
-          strong: "Structure: What it is → Current routine → Why it matters → Expected result.",
-          checks: ["Держи связки: right now, what helps most, in the long run."]
-        },
-        {
-          q: "Describe a place where you like to think.",
-          hint: "Локация, атмосфера, что там делаешь.",
-          strong: "Structure: Place & vibe → Sound/lighting → Why ideas click there.",
-          checks: ["Не застревай на описании стен — свяжи с эмоцией."]
-        }
-      ],
-      p3: [
-        {
-          q: "Is it better to learn practical skills early or focus on theory first?",
-          hint: "Дай позицию и пример из жизни.",
-          strong: "Practical skills first for momentum, then theory to fix blind spots.",
-          checks: ["Избегай крайностей ('always/never') — покажи баланс."]
-        },
-        {
-          q: "Do short videos change how people pay attention?",
-          hint: "Плюс/минус + вывод.",
-          strong: "Yes, people filter faster, so hooks matter more, though deep focus still pays off.",
-          checks: ["Сравни 'before vs now' одной фразой."]
-        }
-      ],
-      t1: [
-        {
-          q: "Line graph: online vs print newspaper readers (2015–2025).",
-          hint: "Overview = главный тренд без цифр.",
-          strong: "Overall, digital readership rose sharply while print declined, overtaking it around 2020.",
-          checks: ["В Overview нет точных процентов/дат — только направление.", "Сравни две линии между собой."]
-        },
-        {
-          q: "Table: average weekly hours spent on study, work, and leisure in 3 cities.",
-          hint: "Выдели максимум и главный контраст.",
-          strong: "City A topped total hours, whereas City C allocated the largest share to leisure.",
-          checks: ["Группируй по трендам, а не перечисляй каждую ячейку."]
-        }
-      ],
-      t2: [
-        {
-          q: "Some people think AI tools make students lazy; others say they speed up learning. Discuss both views.",
-          hint: "2 стороны + твоя позиция в конце вступления.",
-          strong: "Thesis: While over-reliance harms memory, structured AI drills accelerate feedback.",
-          checks: ["Каждый абзац = 1 мысль + пример.", "Вывод повторяет тезис другими словами."]
-        },
-        {
-          q: "Should schools teach financial basics instead of advanced electives?",
-          hint: "Сравни пользу для жизни и узкий интерес.",
-          strong: "Core budgeting helps everyone, so it deserves a mandatory slot alongside electives.",
-          checks: ["Не уходи в 'agree/disagree', если просят взвесить обе стороны."]
-        }
-      ]
+    const TASKS = {
+      p1: {
+        label: "Speaking Part 1", sec: 35, goal: "25–45 слов (2–3 фразы)",
+        items: [
+          { q: "Do you prefer mornings or evenings?", hint: "Позиция + короткая причина.", sample: "I’m more of an evening person. I focus better once the house quiets down.", tip: "Не отвечай одним словом." },
+          { q: "What do you usually do on weekends?", hint: "Рутина + 1 деталь.", sample: "Mostly I catch up on sleep, go for a walk, and edit some short clips.", tip: "Используй живые глаголы вместо 'do things'." },
+          { q: "Do you like taking photos?", hint: "Частота + для чего.", sample: "Only occasionally—mostly when I want to save a reference or a nice view.", tip: "Добавь ограничение, если снимаешь редко." }
+        ]
+      },
+      p2: {
+        label: "Speaking Part 2", sec: 120, goal: "1–2 мин (около 130–200 слов)",
+        items: [
+          { q: "Describe a skill you want to improve this year.", hint: "Что за навык, как качаешь, зачем нужен.", sample: "Structure: What it is → Current drill → Bottleneck → Expected payoff.", tip: "Держи переходные связки: right now, what slows me down." },
+          { q: "Describe a place that helps you concentrate.", hint: "Место, звук/свет, почему там удобно.", sample: "Structure: Setting → Noise level → Routine → Outcome.", tip: "Связывай детали с эффектом." }
+        ]
+      },
+      p3: {
+        label: "Speaking Part 3", sec: 45, goal: "45–90 слов (тезис + пример)",
+        items: [
+          { q: "Is practical experience more valuable than theory?", hint: "Сравни оба варианта, не уходи в крайность.", sample: "Hands-on work builds speed early, while theory prevents bad habits later.", tip: "Покажи компромисс." },
+          { q: "How do short videos affect attention spans?", hint: "Изменение + оговорка.", sample: "People skim faster now, though strong hooks still hold attention.", tip: "Избегай 'everyone always'." }
+        ]
+      },
+      t1: {
+        label: "Writing Task 1", sec: 1200, goal: "минимум 150 слов",
+        items: [
+          { q: "Chart: online vs print newspaper readers (2015–2025).", hint: "Overview = главный тренд без цифр.", sample: "Overall, digital readership climbed steadily while print fell, crossing around 2020.", tip: "В overview не ставь точные проценты." },
+          { q: "Table: weekly hours on study, work, and leisure in 3 cities.", hint: "Максимум, минимум и главный контраст.", sample: "City A led total hours, whereas City C spent the largest share on leisure.", tip: "Группируй строки по смыслу." }
+        ]
+      },
+      t2: {
+        label: "Writing Task 2", sec: 2400, goal: "минимум 250 слов",
+        items: [
+          { q: "Some say AI tools reduce effort; others say they speed up study. Discuss both views.", hint: "2 стороны + чёткий тезис.", sample: "While blind copying hurts recall, targeted drills speed up feedback.", tip: "Каждый абзац — одна мысль." },
+          { q: "Should schools teach money skills alongside core subjects?", hint: "Польза на практике + баланс программы.", sample: "Basic budgeting helps everyone, provided it doesn’t crowd out fundamentals.", tip: "Не повторяй формулировку вопроса дословно." }
+        ]
+      }
     };
 
-    const KEY = "bandshift_studio_v1";
+    const STORE_KEY = "bandshift_studio_v2";
     const state = (() => {
       try {
-        const d = JSON.parse(localStorage.getItem(KEY) || "{}");
-        return { logs: Array.isArray(d.logs) ? d.logs : [] };
+        const raw = JSON.parse(localStorage.getItem(STORE_KEY) || "{}");
+        return { logs: Array.isArray(raw.logs) ? raw.logs.slice(0, 100) : [] };
       } catch { return { logs: [] }; }
     })();
 
-    let track = "p1", idx = 0, voiceIdx = 0;
     const $ = (id) => document.getElementById(id);
+    let track = "p1", idx = 0, voiceIdx = 0;
+    let clockId = null, clockLeft = TASKS.p1.sec;
 
-    const save = () => {
-      localStorage.setItem(KEY, JSON.stringify(state));
-      $("logCount").textContent = state.logs.length;
-    };
-
-    const renderTrack = () => {
-      const list = BANK[track];
-      const item = list[idx % list.length];
-      $("trackTag").textContent = trackTabsEl.querySelector(`[data-track="${track}"]`).textContent.toUpperCase();
-      $("idxLabel").textContent = `${(idx % list.length) + 1}/${list.length}`;
-      $("promptEl").textContent = item.q;
-      $("hintEl").textContent = item.hint;
-      $("analysisBody").innerHTML = `
-        <div><b>Сильный ориентир:</b> ${item.strong}</div>
-        <div><b>На что смотреть:</b> ${item.checks.join(" ")}</div>
-      `;
-      $("analysisDrawer").classList.remove("open");
-      $("voicePrompt").textContent = item.q;
-    };
-
-    document.querySelectorAll("#railNav button").forEach((b) => {
-      b.onclick = () => {
-        document.querySelectorAll("#railNav button").forEach((x) => x.classList.remove("active"));
-        document.querySelectorAll(".view").forEach((v) => v.classList.remove("active"));
-        b.classList.add("active");
-        $("view-" + b.dataset.view).classList.add("active");
-        if (b.dataset.view === "journal") renderJournal();
-      };
+    // Build equalizer bars
+    const barsEl = $("bars");
+    const barNodes = Array.from({ length: 24 }, () => {
+      const b = document.createElement("div");
+      b.className = "bar";
+      barsEl.appendChild(b);
+      return b;
     });
 
-    trackTabsEl.querySelectorAll("button").forEach((b) => {
-      b.onclick = () => {
-        trackTabsEl.querySelectorAll("button").forEach((x) => x.classList.remove("active"));
-        b.classList.add("active");
-        track = b.dataset.track;
+    function saveState() {
+      localStorage.setItem(STORE_KEY, JSON.stringify({ logs: state.logs.slice(0, 100) }));
+      $("logsMetric").textContent = state.logs.length;
+    }
+
+    function countWords(txt) {
+      const m = txt.trim().match(/[A-Za-zА-Яа-яЁё0-9'-]+/g);
+      return m ? m.length : 0;
+    }
+
+    function formatClock(sec) {
+      const s = Math.max(0, Math.ceil(sec));
+      const m = Math.floor(s / 60);
+      const r = s % 60;
+      return `${String(m).padStart(2, "0")}:${String(r).padStart(2, "0")}`;
+    }
+
+    function stopClock() {
+      clearInterval(clockId);
+      clockId = null;
+      $("clockToggleBtn").textContent = "Таймер";
+      $("sectionClock").classList.remove("warn");
+    }
+
+    function renderTrack() {
+      stopClock();
+      const spec = TASKS[track];
+      const item = spec.items[idx % spec.items.length];
+      clockLeft = spec.sec;
+      $("sectionClock").textContent = formatClock(clockLeft);
+      $("trackTag").textContent = spec.label.toUpperCase();
+      $("idxMetric").textContent = `${(idx % spec.items.length) + 1}/${spec.items.length}`;
+      $("targetLenHint").textContent = `Цель: ${spec.goal}`;
+      $("promptText").textContent = item.q;
+      $("hintText").textContent = item.hint;
+      $("guideBody").innerHTML = `<div><b>Ориентир:</b> ${item.sample}</div><div class="muted"><b>Заметка:</b> ${item.tip}</div>`;
+      $("guideDrawer").classList.remove("open");
+      $("voicePromptText").textContent = item.q;
+      $("draftReport").style.display = "none";
+    }
+
+    function analyzeText(txt, durationSec = 0) {
+      const clean = txt.trim();
+      if (!clean) return null;
+      const words = countWords(clean);
+      const low = clean.toLowerCase();
+      const fillers = (low.match(/\b(um+|uh+|er+|hmm+|like|basically|actually)\b/g) || []).length;
+      const weakPhrases = [];
+      if (/\b(very good|very bad|a lot of|things|stuff)\b/.test(low)) weakPhrases.push("замени 'very good/bad, a lot of, things/stuff' на точные слова");
+      if (/\bi am agree\b/.test(low)) weakPhrases.push("исправь 'I am agree' → 'I agree'");
+      if (/\bmore (better|worse|faster)\b/.test(low)) weakPhrases.push("убери 'more' перед сравнительной формой");
+      if (track === "p1" && words < 12) weakPhrases.push("слишком коротко для Part 1 — добавь причину или пример");
+      if ((track === "t1" && words < 150) || (track === "t2" && words < 250)) {
+        weakPhrases.push(`не дотягиваешь до минимума слов (${words})`);
+      }
+
+      const wpm = durationSec > 2 ? Math.round((words / durationSec) * 60) : null;
+      const notes = weakPhrases.length ? weakPhrases : ["явных лексических/грамматических огрехов в шаблонах не найдено"];
+      return { words, fillers, wpm, notes };
+    }
+
+    function renderReportBox(el, res, extra = "") {
+      el.style.display = "grid";
+      el.innerHTML = `
+        <div class="report-grid">
+          <div class="mini"><span>Слов</span><b>${res.words}</b></div>
+          <div class="mini"><span>Паразиты</span><b>${res.fillers}</b></div>
+          <div class="mini"><span>Темп (WPM)</span><b>${res.wpm ?? "—"}</b></div>
+        </div>
+        <div><b>Вывод:</b> ${res.notes.join("; ")}.</div>
+        ${extra ? `<div class="muted">${extra}</div>` : ""}
+      `;
+    }
+
+    // Navigation
+    document.querySelectorAll("#railNav button").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll("#railNav button").forEach((b) => b.classList.remove("active"));
+        document.querySelectorAll(".view").forEach((v) => v.classList.remove("active"));
+        btn.classList.add("active");
+        $("view-" + btn.dataset.view).classList.add("active");
+        if (btn.dataset.view === "journal") renderJournal();
+      });
+    });
+
+    // Tracks
+    document.querySelectorAll("#trackTabs button").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll("#trackTabs button").forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        track = btn.dataset.track;
         idx = 0;
         renderTrack();
-      };
+      });
     });
 
-    $("toggleAnalysisBtn").onclick = () => $("analysisDrawer").classList.toggle("open");
-    $("prevBtn").onclick = () => { idx = (idx - 1 + BANK[track].length) % BANK[track].length; renderTrack(); };
-    $("nextBtn").onclick = () => { idx = (idx + 1) % BANK[track].length; renderTrack(); };
+    // Clock
+    $("clockToggleBtn").addEventListener("click", () => {
+      if (clockId) { stopClock(); return; }
+      $("clockToggleBtn").textContent = "Пауза";
+      const t0 = performance.now();
+      const base = clockLeft;
+      clockId = setInterval(() => {
+        clockLeft = Math.max(0, base - (performance.now() - t0) / 1000);
+        $("sectionClock").textContent = formatClock(clockLeft);
+        if (clockLeft <= 10) $("sectionClock").classList.add("warn");
+        if (clockLeft <= 0) stopClock();
+      }, 200);
+    });
 
-    const addLog = (source, text, issues) => {
-      state.logs.unshift({ source, text, issues, at: new Date().toLocaleTimeString().slice(0, 5) });
-      save();
-    };
+    $("guideBtn").addEventListener("click", () => $("guideDrawer").classList.toggle("open"));
+    $("prevBtn").addEventListener("click", () => { idx = (idx - 1 + TASKS[track].items.length) % TASKS[track].items.length; renderTrack(); });
+    $("nextBtn").addEventListener("click", () => { idx = (idx + 1) % TASKS[track].items.length; renderTrack(); });
 
-    const detectIssues = (txt) => {
-      const issues = [];
-      const low = txt.toLowerCase();
-      if (/\b(very good|very bad|a lot of|things|stuff)\b/.test(low)) issues.push("Базовые слова (very good/bad, a lot of, things) — замени на точные.");
-      if (/\b(um+|uh+|like|basically|actually)\b/.test(low) && txt.split(/\s+/).length < 25) issues.push("Частые слова-заполнители при коротком ответе.");
-      if (/\bi am agree\b|\bmore better\b|\b peoples?\b/.test(low)) issues.push("Грамматика: проверь agree / comparatives / countable nouns.");
-      if (!issues.length) issues.push("Явных шаблонных огрехов не найдено — проверь логику и связки.");
-      return issues;
-    };
+    // Draft
+    $("draftArea").addEventListener("input", () => {
+      $("wordsMetric").textContent = countWords($("draftArea").value);
+    });
+    $("clearDraftBtn").addEventListener("click", () => {
+      $("draftArea").value = "";
+      $("wordsMetric").textContent = "0";
+      $("draftReport").style.display = "none";
+    });
+    $("analyzeDraftBtn").addEventListener("click", () => {
+      const txt = $("draftArea").value.trim();
+      const res = analyzeText(txt);
+      if (!res) return;
+      renderReportBox($("draftReport"), res);
+      state.logs.unshift({ type: track.toUpperCase(), text: txt, notes: res.notes, at: new Date().toLocaleTimeString().slice(0, 5) });
+      saveState();
+    });
 
-    $("checkDraftBtn").onclick = () => {
-      const txt = $("draftInput").value.trim();
-      if (!txt) return;
-      const issues = detectIssues(txt);
-      addLog(track.toUpperCase(), txt, issues);
-      $("analysisBody").innerHTML = `<b>Разбор черновика:</b> ${issues.join(" ")}`;
-      $("analysisDrawer").classList.add("open");
-    };
-
-    // Microphone + optional SpeechRecognition
-    let mediaRecorder = null, chunks = [], recog = null;
+    // Microphone + Meter + STT
+    let recorder = null, chunks = [], recog = null, audioCtx = null, meterRaf = null, recStart = 0, lastDuration = 0;
     const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
 
-    $("recBtn").onclick = async () => {
+    function resetBars() {
+      barNodes.forEach((b) => { b.style.height = "6px"; b.style.background = "rgba(52, 211, 153, 0.28)"; });
+    }
+
+    $("startRecBtn").addEventListener("click", async () => {
+      if (!navigator.mediaDevices?.getUserMedia) {
+        $("recStatus").textContent = "Браузер не поддерживает запись";
+        return;
+      }
       try {
         const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
         chunks = [];
-        mediaRecorder = new MediaRecorder(stream);
-        mediaRecorder.ondataavailable = (e) => chunks.push(e.data);
-        mediaRecorder.onstop = () => {
-          const blob = new Blob(chunks, { type: "audio/webm" });
-          $("player").src = URL.createObjectURL(blob);
+        recorder = new MediaRecorder(stream);
+        recorder.ondataavailable = (e) => { if (e.data.size) chunks.push(e.data); };
+        recorder.onstop = () => {
+          lastDuration = (performance.now() - recStart) / 1000;
+          const blob = new Blob(chunks, { type: recorder.mimeType || "audio/webm" });
+          $("audioPreview").src = URL.createObjectURL(blob);
           stream.getTracks().forEach((t) => t.stop());
+          if (audioCtx) { audioCtx.close().catch(() => {}); audioCtx = null; }
+          cancelAnimationFrame(meterRaf);
+          resetBars();
+          $("recStatus").classList.remove("live");
+          $("recStatus").textContent = `Готово (${lastDuration.toFixed(1)}s)`;
         };
-        mediaRecorder.start();
 
+        audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        const src = audioCtx.createMediaStreamSource(stream);
+        const analyser = audioCtx.createAnalyser();
+        analyser.fftSize = 64;
+        src.connect(analyser);
+        const data = new Uint8Array(analyser.frequencyBinCount);
+
+        recStart = performance.now();
+        const tickMeter = () => {
+          analyser.getByteFrequencyData(data);
+          const elapsed = (performance.now() - recStart) / 1000;
+          $("recClock").textContent = `${elapsed.toFixed(1)}s`;
+          barNodes.forEach((bar, i) => {
+            const v = data[i % data.length] / 255;
+            bar.style.height = `${Math.max(6, Math.round(v * 34))}px`;
+            bar.style.background = v > 0.72 ? "var(--warn)" : "var(--accent)";
+          });
+          meterRaf = requestAnimationFrame(tickMeter);
+        };
+        tickMeter();
+
+        recorder.start();
         if (SpeechRec) {
           recog = new SpeechRec();
-          recog.lang = "en-US";
+          recog.lang = $("langSelect").value;
           recog.interimResults = true;
+          recog.continuous = true;
           recog.onresult = (e) => {
-            const out = [...e.results].map((r) => r[0].transcript).join(" ");
-            $("transcriptBox").value = out;
+            $("speechText").value = Array.from(e.results).map((r) => r[0].transcript).join(" ").trim();
           };
           recog.start();
         }
-        $("recBtn").classList.add("rec");
-        $("recBtn").textContent = "Идёт запись...";
+
+        $("startRecBtn").disabled = true;
         $("stopRecBtn").disabled = false;
+        $("startRecBtn").classList.add("rec");
+        $("recStatus").classList.add("live");
+        $("recStatus").textContent = "Идёт запись...";
       } catch {
-        alert("Доступ к микрофону не выдан — можно вставить текст вручную.");
+        $("recStatus").textContent = "Нет доступа к микрофону — вставь текст вручную";
       }
-    };
+    });
 
-    $("stopRecBtn").onclick = () => {
-      if (mediaRecorder && mediaRecorder.state !== "inactive") mediaRecorder.stop();
-      if (recog) { try { recog.stop(); } catch {} }
-      $("recBtn").classList.remove("rec");
-      $("recBtn").textContent = "Записать голос";
+    $("stopRecBtn").addEventListener("click", () => {
+      if (recorder && recorder.state !== "inactive") recorder.stop();
+      if (recog) { try { recog.stop(); } catch {} recog = null; }
+      $("startRecBtn").disabled = false;
       $("stopRecBtn").disabled = true;
-    };
+      $("startRecBtn").classList.remove("rec");
+    });
 
-    $("voiceNextBtn").onclick = () => {
-      const pool = [...BANK.p1, ...BANK.p2, ...BANK.p3];
-      voiceIdx = (voiceIdx + 1) % pool.length;
-      $("voicePrompt").textContent = pool[voiceIdx].q;
+    function shiftVoice(delta) {
+      const pool = [...TASKS.p1.items, ...TASKS.p2.items, ...TASKS.p3.items];
+      voiceIdx = (voiceIdx + delta + pool.length) % pool.length;
+      $("voicePromptText").textContent = pool[voiceIdx].q;
       $("speechReport").style.display = "none";
-    };
+    }
+    $("voicePrevBtn").addEventListener("click", () => shiftVoice(-1));
+    $("voiceNextBtn").addEventListener("click", () => shiftVoice(1));
 
-    $("analyzeSpeechBtn").onclick = () => {
-      const txt = $("transcriptBox").value.trim();
-      if (!txt) return;
-      const issues = detectIssues(txt);
-      addLog("VOICE", txt, issues);
-      const rep = $("speechReport");
-      rep.style.display = "grid";
-      rep.innerHTML = `<b>Разбор речи:</b> ${issues.join(" ")}`;
-    };
+    $("analyzeSpeechBtn").addEventListener("click", () => {
+      const txt = $("speechText").value.trim();
+      const res = analyzeText(txt, lastDuration);
+      if (!res) return;
+      const checked = Array.from(document.querySelectorAll("#selfChecks input:checked")).map((i) => i.dataset.c);
+      const missing = ["fluency", "vocab", "grammar", "pron"].filter((k) => !checked.includes(k));
+      const extra = missing.length ? `Самопроверка: обрати внимание на ${missing.join(", ")}.` : "Самопроверка: все 4 критерия отмечены.";
+      renderReportBox($("speechReport"), res, extra);
+      state.logs.unshift({ type: "VOICE", text: txt, notes: [...res.notes, extra], at: new Date().toLocaleTimeString().slice(0, 5) });
+      saveState();
+    });
 
-    const renderJournal = () => {
+    // Journal
+    function renderJournal() {
       const box = $("journalList");
       if (!state.logs.length) {
-        box.innerHTML = '<div class="hint">Пока пусто. Ошибки появятся только после твоих проверок или записей.</div>';
+        box.innerHTML = '<div class="muted">Пока пусто. Огрехи появятся после проверок черновика или речи.</div>';
         return;
       }
       box.innerHTML = state.logs.map((l) => `
-        <div class="log-item">
-          <div class="tag">${l.source} · ${l.at}</div>
-          <div>${l.text}</div>
-          <div class="hint">${l.issues.join(" ")}</div>
+        <div class="log-card">
+          <div class="card-top"><span class="tag">${l.type}</span><span class="muted">${l.at}</span></div>
+          <div>${l.text.replace(/</g, "&lt;")}</div>
+          <div class="muted">${(l.notes || []).join("; ").replace(/</g, "&lt;")}</div>
         </div>
       `).join("");
-    };
+    }
+    $("clearJournalBtn").addEventListener("click", () => { state.logs = []; saveState(); renderJournal(); });
 
-    $("clearJournalBtn").onclick = () => { state.logs = []; save(); renderJournal(); };
+    // Export / Import
+    $("exportBtn").addEventListener("click", () => {
+      const blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "bandshift-journal.json";
+      a.click();
+      URL.revokeObjectURL(url);
+    });
+    $("importBtn").addEventListener("click", () => $("importInput").click());
+    $("importInput").addEventListener("change", (e) => {
+      const f = e.target.files?.[0];
+      if (!f) return;
+      const r = new FileReader();
+      r.onload = () => {
+        try {
+          const parsed = JSON.parse(String(r.result));
+          if (Array.isArray(parsed.logs)) {
+            state.logs = parsed.logs.slice(0, 100);
+            saveState();
+            renderJournal();
+          }
+        } catch {}
+      };
+      r.readAsText(f);
+      e.target.value = "";
+    });
 
-    save();
+    saveState();
     renderTrack();
   </script>
 </body>
