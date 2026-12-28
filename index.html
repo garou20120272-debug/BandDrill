@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>BandShift — Studio v9</title>
+  <title>BandShift — Studio v10</title>
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23101a20'/%3E%3Cpath d='M18 42V22h14c6 0 10 3.5 10 8.5 0 4.2-2.7 7-6.8 8l7.3 11.5h-9.2l-6-10.2H26V42h-8zm8-17v7.5h5.8c2.6 0 4.2-1.3 4.2-3.7 0-2.5-1.6-3.8-4.2-3.8H26z' fill='%2334d399'/%3E%3C/svg%3E" />
   <style>
     :root {
@@ -165,7 +165,7 @@
       <button type="button" data-view="task1">Task 1</button>
       <button type="button" data-view="task2">Task 2</button>
       <button type="button" data-view="vocab">Словарь (3000)</button>
-      <button type="button" data-view="packs">Предлоги / Чтение</button>
+      <button type="button" data-view="packs">Предлоги / Связки / Акад.</button>
       <button type="button" data-view="rules">Правила</button>
       <button type="button" data-view="journal">Записи</button>
       <button type="button" data-view="ai">AI-ключ</button>
@@ -384,7 +384,7 @@
     <section id="view-vocab" class="view">
       <article class="card">
         <div class="top">
-          <span class="tag">3000 УНИКАЛЬНЫХ СЛОВ</span>
+          <span class="tag">3000 СЛОВ С ПЕРЕВОДОМ</span>
           <div class="row">
             <span class="pill">Выучил: <b id="vLearned">0</b></span>
             <span class="pill">Не выучил: <b id="vUnlearned">0</b></span>
@@ -395,10 +395,10 @@
           <button type="button" class="btn" data-vt="learned">Таблица выученных</button>
           <button type="button" class="btn" data-vt="unlearned">Не выучил</button>
         </div>
-        <div class="row" id="vSearchRow"><input id="vSearch" placeholder="Поиск слова..." style="flex:1;min-width:180px;" /></div>
+        <div class="row" id="vSearchRow"><input id="vSearch" placeholder="Поиск слова или перевода..." style="flex:1;min-width:180px;" /></div>
         <div id="vocabList" style="display:grid;gap:8px;max-height:460px;overflow:auto;"></div>
         <div class="tbl-wrap" id="vocabTableWrap">
-          <table><thead><tr><th>#</th><th>Слово</th><th>Статус</th><th>Действие</th></tr></thead><tbody id="vocabLearnedBody"></tbody></table>
+          <table><thead><tr><th>#</th><th>Слово</th><th>Перевод</th><th>Статус</th><th>Действие</th></tr></thead><tbody id="vocabLearnedBody"></tbody></table>
         </div>
         <div class="row" id="vPager">
           <button type="button" class="btn" id="vPrev">← 100</button>
@@ -411,12 +411,13 @@
     <section id="view-packs" class="view">
       <article class="card">
         <div class="top">
-          <span class="tag">БАЗА ДЛЯ РЕЧИ И READING</span>
+          <span class="tag">ПРЕДЛОГИ · СВЯЗКИ · АКАДЕМ.</span>
           <div class="row" id="pTabs">
             <button type="button" class="btn primary" data-p="prep">Предлоги</button>
+            <button type="button" class="btn" data-p="link">Связки</button>
+            <button type="button" class="btn" data-p="acad">Частые акад. слова</button>
             <button type="button" class="btn" data-p="art">Артикли</button>
             <button type="button" class="btn" data-p="coll">Словосочетания</button>
-            <button type="button" class="btn" data-p="acad">Академ. для Reading</button>
           </div>
         </div>
         <div id="packsList" style="display:grid;gap:8px;"></div>
@@ -483,7 +484,7 @@
   <script>
     "use strict";
     const $ = (id) => document.getElementById(id);
-    const STORE = "bandshift_studio_v9";
+    const STORE = "bandshift_studio_v10";
     const today = () => new Date().toISOString().slice(0, 10);
     const esc = (s) => String(s ?? "").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
 
@@ -589,14 +590,138 @@
     const T2_50 = Array.from({ length: 50 }, (_, i) => ({ q: `Task 2 #${i+1}: Should schools prioritize practical skills over theory?`, ru: "Дай позицию, 2 аргумента и вывод (250+ слов).", plan: "Position → Body 1 (причина + пример) → Body 2 (контраргумент) → Conclusion." }));
 
     const PACKS = {
-      prep: [["at + время/точка","конкретный момент","at 6:30, at home"],["on + день/дата","дни и поверхности","on Tuesday, on screen"],["in + месяц/год","периоды и объём","in 2026, in the room"],["depend on","зависеть от","It depends on pace."]],
-      art: [["a/an","первое упоминание","a new mic"],["the","конкретный объект","the bridge"],["—","обобщения","Music helps focus."]],
-      coll: [["make a mistake","сделать ошибку","make a mistake"],["take a break","перерыв","take a break"],["keep in mind","учитывать","keep in mind"]],
-      acad: [["effluent","сточные воды","untreated effluent"],["depletion","истощение","oxygen depletion"],["incentive","стимул","storage incentives"],["bottleneck","узкое место","grid bottlenecks"]]
+      prep: [
+        ["at + время / точка", "конкретный момент или место", "at 6:30 PM, at home, at the station"],
+        ["on + день / дата / поверхность", "дни недели и плоскости", "on Tuesday, on the screen, on the table"],
+        ["in + период / объём", "месяцы, годы, внутри чего-то", "in 2026, in January, in the room"],
+        ["depend on", "зависеть от", "Results depend on consistency."],
+        ["focus on", "сосредоточиться на", "Focus on one core metric."],
+        ["result in", "приводить к (результату)", "Poor sleep results in lower focus."],
+        ["account for", "составлять / объяснять долю", "Imports account for 40% of supply."]
+      ],
+      link: [
+        ["however / nevertheless", "однако / тем не менее (контраст)", "Costs fell; however, delays persist."],
+        ["whereas / while", "тогда как (сравнение в одном предложении)", "Urban transit grew, whereas rural use fell."],
+        ["consequently / therefore", "следовательно / поэтому (итог)", "Demand spiked; therefore, prices rose."],
+        ["moreover / furthermore", "кроме того (усиление аргумента)", "Moreover, automation cuts manual errors."],
+        ["despite + noun / -ing", "несмотря на (без запятой с подлежащим+глаголом)", "Despite the rain, training continued."],
+        ["although / even though", "хотя (после идёт целое предложение)", "Although it was late, we finished."]
+      ],
+      acad: [
+        ["assess / evaluate", "оценивать / анализировать", "Authorities assess long-term risks."],
+        ["allocate", "распределять (ресурсы/бюджет)", "Allocate time to high-yield drills."],
+        ["substantial / significant", "существенный / значительный", "A substantial shift occurred in 2025."],
+        ["mitigate", "смягчать / снижать ущерб", "Buffers help mitigate sudden spikes."],
+        ["exacerbate", "усугублять", "Neglect can exacerbate bottlenecks."],
+        ["prevalent", "распространённый", "Short-form edits are prevalent online."],
+        ["constraint", "ограничение / рамки", "Budget constraints shaped the plan."]
+      ],
+      art: [
+        ["a / an", "первое упоминание / один из класса", "a new mic, an academic report"],
+        ["the", "конкретный или уже известный объект", "the bridge mentioned earlier"],
+        ["— (нулевой артикль)", "обобщения во множественном числе", "Students need structured feedback."]
+      ],
+      coll: [
+        ["make a mistake", "совершить ошибку", "Everyone makes mistakes early on."],
+        ["take a break", "сделать перерыв", "Take a short break between sets."],
+        ["draw a conclusion", "сделать вывод", "Avoid drawing conclusions from one sample."],
+        ["bridge the gap", "сократить разрыв", "Practice bridges the gap to Band 7."]
+      ]
     };
 
-    const CORE = ["the","be","to","of","and","a","in","that","have","i","it","for","not","on","with","he","as","you","do","at","this","but","his","by","from","they","we","say","her","she","or","an","will","my","one","all","would","there","their","what","so","up","out","if","about","who","get","which","go","me","when","make","can","like","time","no","just","him","know","take","people","into","year","your","good","some","could","them","see","other","than","then","now","look","only","come","its","over","think","also","back","after","use","two","how","our","work","first","well","way","even","new","want","because","any","these","give","day","most","us"];
-    const ROOTS = ["act","adapt","align","analyze","apply","argue","assess","balance","benefit","build","check","claim","clear","combine","compare","confirm","connect","control","convert","correct","create","debate","decide","define","deliver","depend","design","detect","draft","drive","edit","effect","effort","enable","engage","enhance","ensure","estimate","evaluate","expand","export","expose","factor","feature","filter","focus","format","frame","function","generate","grant","handle","identify","impact","improve","index","infer","input","insert","inspect","intend","invest","issue","joint","judge","label","launch","layer","limit","link","logic","maintain","manage","match","measure","mention","method","model","monitor","motive","native","neglect","network","norm","note","obtain","occur","option","order","origin","output","pace","pair","panel","pattern","peak","perform","permit","phase","phrase","plan","plot","policy","portion","predict","prefer","prepare","press","prevent","priority","process","produce","profile","progress","project","promote","proof","propose","protect","prove","publish","purpose","pursue","quote","range","rank","ratio","react","reason","recall","record","recover","refer","reflect","refuse","region","reject","relate","release","rely","remain","remark","remote","remove","repair","repeat","replace","reply","require","research","resolve","resource","respond","result","retain","reveal","review","revise","reward","risk","role","route","rule","sample","scale","scan","scope","score","script","search","section","secure","select","sense","series","server","session","settle","shift","signal","similar","simple","single","skill","slice","solve","source","space","span","speed","split","stable","stage","state","status","steady","step","store","strain","stream","stress","strict","structure","style","submit","succeed","summary","supply","survey","switch","target","task","team","tend","term","test","theme","theory","topic","total","trace","track","trade","train","transfer","trend","trial","trigger","trust","update","upload","upside","urban","urge","usage","valid","value","vary","verify","version","view","volume","wage","warn","waste","weight","worth","yield","zone"];
+    const BASE_RU = {
+      the: "определённый артикль", be: "быть", to: "к / чтобы", of: "из / от", and: "и",
+      a: "неопределённый артикль", in: "в / внутри", that: "тот / что", have: "иметь", i: "я",
+      it: "оно / это", for: "для / за", not: "не", on: "на", with: "с", he: "он", as: "как",
+      you: "ты / вы", do: "делать", at: "у / в", this: "этот", but: "но", his: "его", by: "у / через",
+      from: "из / от", they: "они", we: "мы", say: "сказать", her: "её", she: "она", or: "или",
+      will: "будущее время", my: "мой", one: "один", all: "все", would: "бы", there: "там / есть",
+      their: "их", what: "что", so: "так / поэтому", up: "вверх", out: "наружу", if: "если",
+      about: "о / около", who: "кто", get: "получить", which: "который", go: "идти", me: "мне / меня",
+      when: "когда", make: "делать / создавать", can: "мочь", like: "нравиться / как", time: "время",
+      no: "нет", just: "просто / только", him: "его / ему", know: "знать", take: "брать",
+      people: "люди", into: "внутрь", year: "год", your: "твой / ваш", good: "хороший",
+      some: "несколько / немного", could: "мог бы", them: "их / им", see: "видеть",
+      other: "другой", than: "чем", then: "тогда", now: "сейчас", look: "смотреть", only: "только",
+      come: "приходить", its: "его / её", over: "над / свыше", think: "думать", also: "также",
+      back: "назад", after: "после", use: "использовать", two: "два", how: "как", our: "наш",
+      work: "работа / работать", first: "первый", well: "хорошо", way: "способ / путь",
+      even: "даже", new: "новый", want: "хотеть", because: "потому что", any: "любой",
+      these: "эти", give: "давать", day: "день", most: "большинство", us: "нас",
+      act: "действовать", adapt: "адаптировать", align: "выровнять", analyze: "анализировать",
+      apply: "применять", argue: "спорить / приводить довод", assess: "оценивать",
+      balance: "баланс", benefit: "польза / выгода", build: "строить", check: "проверять",
+      claim: "утверждать", clear: "ясный / чистый", combine: "объединять", compare: "сравнивать",
+      confirm: "подтверждать", connect: "соединять", control: "контролировать", convert: "конвертировать",
+      correct: "верный / исправлять", create: "создавать", debate: "дебаты", decide: "решать",
+      define: "определять", deliver: "доставлять", depend: "зависеть", design: "проектировать",
+      detect: "обнаруживать", draft: "черновик", drive: "двигать / вести", edit: "монтировать / править",
+      effect: "эффект", effort: "усилие", enable: "включать / позволять", engage: "вовлекать",
+      enhance: "улучшать", ensure: "обеспечивать", estimate: "оценивать", evaluate: "оценивать",
+      expand: "расширять", export: "экспортировать", expose: "раскрывать", factor: "фактор",
+      feature: "функция / черта", filter: "фильтр", focus: "фокус", format: "формат",
+      frame: "кадр / рамка", function: "функция", generate: "генерировать", grant: "предоставлять",
+      handle: "обрабатывать", identify: "определять", impact: "влияние", improve: "улучшать",
+      index: "индекс", infer: "делать вывод", input: "ввод", insert: "вставлять", inspect: "осматривать",
+      intend: "намереваться", invest: "инвестировать", issue: "проблема / выпуск", joint: "совместный",
+      judge: "судить", label: "метка", launch: "запуск", layer: "слой", limit: "лимит",
+      link: "связь / ссылка", logic: "логика", maintain: "поддерживать", manage: "управлять",
+      match: "совпадение", measure: "измерять", mention: "упоминать", method: "метод",
+      model: "модель", monitor: "отслеживать", motive: "мотив", native: "родной",
+      neglect: "игнорировать", network: "сеть", norm: "норма", note: "заметка", obtain: "получать",
+      occur: "происходить", option: "вариант", order: "порядок", origin: "происхождение",
+      output: "выход / результат", pace: "темп", pair: "пара", panel: "панель", pattern: "шаблон",
+      peak: "пик", perform: "выполнять", permit: "разрешать", phase: "фаза", phrase: "фраза",
+      plan: "план", plot: "сюжет / график", policy: "политика", portion: "часть", predict: "предсказывать",
+      prefer: "предпочитать", prepare: "готовить", press: "нажимать", prevent: "предотвращать",
+      priority: "приоритет", process: "процесс", produce: "производить", profile: "профиль",
+      progress: "прогресс", project: "проект", promote: "продвигать", proof: "доказательство",
+      propose: "предлагать", protect: "защищать", prove: "доказывать", publish: "публиковать",
+      purpose: "цель", pursue: "преследовать", quote: "цитата", range: "диапазон", rank: "ранг",
+      ratio: "соотношение", react: "реагировать", reason: "причина", recall: "вспоминать",
+      record: "запись", recover: "восстанавливать", refer: "ссылаться", reflect: "отражать",
+      refuse: "отказываться", region: "регион", reject: "отклонять", relate: "связывать",
+      release: "выпуск", rely: "полагаться", remain: "оставаться", remark: "замечание",
+      remote: "удалённый", remove: "удалять", repair: "чинить", repeat: "повторять",
+      replace: "заменять", reply: "ответ", require: "требовать", research: "исследование",
+      resolve: "решать", resource: "ресурс", respond: "отвечать", result: "результат",
+      retain: "сохранять", reveal: "раскрывать", review: "обзор", revise: "пересматривать",
+      reward: "награда", risk: "риск", role: "роль", route: "маршрут", rule: "правило",
+      sample: "образец", scale: "масштаб", scan: "сканировать", scope: "охват", score: "счёт",
+      script: "сценарий", search: "поиск", section: "раздел", secure: "защищённый",
+      select: "выбирать", sense: "смысл", series: "серия", server: "сервер", session: "сессия",
+      settle: "улаживать", shift: "сдвиг", signal: "сигнал", similar: "похожий", simple: "простой",
+      single: "один / единичный", skill: "навык", slice: "кусок / срез", solve: "решать",
+      source: "источник", space: "пространство", span: "промежуток", speed: "скорость",
+      split: "делить", stable: "стабильный", stage: "этап", state: "состояние", status: "статус",
+      steady: "ровный", step: "шаг", store: "хранить", strain: "нагрузка", stream: "поток",
+      stress: "стресс / акцент", strict: "строгий", structure: "структура", style: "стиль",
+      submit: "отправлять", succeed: "преуспеть", summary: "сводка", supply: "снабжение",
+      survey: "опрос", switch: "переключатель", target: "цель", task: "задача", team: "команда",
+      tend: "склоняться", term: "термин", test: "тест", theme: "тема", theory: "теория",
+      topic: "тема", total: "итог", trace: "след", track: "трек / отслеживать", trade: "торговля",
+      train: "тренировать", transfer: "перенос", trend: "тренд", trial: "проба", trigger: "триггер",
+      trust: "доверие", update: "обновление", upload: "загрузка", upside: "плюс", urban: "городской",
+      urge: "побуждать", usage: "использование", valid: "валидный", value: "ценность",
+      vary: "различаться", verify: "проверять", version: "версия", view: "вид / мнение",
+      volume: "объём / громкость", wage: "зарплата", warn: "предупреждать", waste: "отходы / трата",
+      weight: "вес", worth: "стоящий", yield: "отдача", zone: "зона"
+    };
+
+    const translateWord = (w) => {
+      if (BASE_RU[w]) return BASE_RU[w];
+      if (w.startsWith("term")) return `термин #${w.slice(4)}`;
+      for (const pre of ["un","re","dis","mis","over","under","out","pre","de","non","co","sub","inter","im","in"]) {
+        if (w.startsWith(pre) && BASE_RU[w.slice(pre.length)]) return `${pre}- + ${BASE_RU[w.slice(pre.length)]}`;
+      }
+      for (const r of Object.keys(BASE_RU)) {
+        if (w.startsWith(r) && w.length > r.length) return `${BASE_RU[r]} (форма)`;
+      }
+      return "слово из списка";
+    };
+
+    const CORE = Object.keys(BASE_RU).slice(0, 100);
+    const ROOTS = Object.keys(BASE_RU).slice(100);
     const SUF = ["","s","ed","ing","er","tion","ment","ity","al","ive","ly","less","ful","able"];
     const PRE = ["re","un","in","im","dis","mis","over","under","out","pre","de","non","co","sub","inter"];
     const seen = new Set(), VOCAB = [];
@@ -656,9 +781,7 @@
       return { wc, flags, score, passed: badCount === 0 && (minWords === 0 || wc >= minWords) };
     }
 
-    const renderAuditStrip = (el, audit) => {
-      el.innerHTML = audit.flags.map((f) => `<span class="flag ${f.cls}">${esc(f.label)}</span>`).join("");
-    };
+    const renderAuditStrip = (el, audit) => { el.innerHTML = audit.flags.map((f) => `<span class="flag ${f.cls}">${esc(f.label)}</span>`).join(""); };
 
     const updateLevelBar = () => {
       const learned = Object.values(state.vocab).filter((v) => v === "learned").length;
@@ -684,25 +807,18 @@
 
     let speechTimer = null, isPlayingLs = false;
     const stopLsSpeech = () => {
-      isPlayingLs = false;
-      clearTimeout(speechTimer);
+      isPlayingLs = false; clearTimeout(speechTimer);
       if ("speechSynthesis" in window) window.speechSynthesis.cancel();
-      $("lsDot").classList.remove("live");
-      $("lsState").textContent = "Остановлено";
+      $("lsDot").classList.remove("live"); $("lsState").textContent = "Остановлено";
     };
     const playLsTurns = (turns, rate) => {
       stopLsSpeech();
       if (!("speechSynthesis" in window)) { $("lsState").textContent = "TTS недоступен — открой Скрипт"; return; }
-      isPlayingLs = true;
-      $("lsDot").classList.add("live");
-      let i = 0;
+      isPlayingLs = true; $("lsDot").classList.add("live"); let i = 0;
       const nextTurn = () => {
         if (!isPlayingLs || i >= turns.length) { stopLsSpeech(); $("lsState").textContent = "Завершено"; return; }
-        const turn = turns[i++];
-        $("lsState").textContent = `Реплика ${i}/${turns.length}`;
-        const u = new SpeechSynthesisUtterance(turn.text);
-        u.lang = turn.lang || "en-US";
-        u.rate = rate;
+        const turn = turns[i++]; $("lsState").textContent = `Реплика ${i}/${turns.length}`;
+        const u = new SpeechSynthesisUtterance(turn.text); u.lang = turn.lang || "en-US"; u.rate = rate;
         u.onend = () => { speechTimer = setTimeout(nextTurn, 380); };
         u.onerror = () => { speechTimer = setTimeout(nextTurn, 250); };
         window.speechSynthesis.speak(u);
@@ -748,12 +864,7 @@
     };
 
     function renderStats() {
-      const items = [
-        ["Listening", state.stats.ls],
-        ["Reading", state.stats.rd],
-        ["Speaking", state.stats.sp],
-        ["Writing", state.stats.wr]
-      ];
+      const items = [["Listening", state.stats.ls], ["Reading", state.stats.rd], ["Speaking", state.stats.sp], ["Writing", state.stats.wr]];
       $("statsGrid").innerHTML = items.map(([name, s]) => {
         const p = pctOf(s);
         return `<div class="stat-box"><div class="muted">${esc(name)}</div><div class="stat-num">${p}%</div><div class="mini-track"><div class="mini-fill" style="width:${p}%;"></div></div><div class="muted">${s.ok}/${s.total} · Band ${bandOf(s)}</div></div>`;
@@ -764,48 +875,42 @@
     function renderLs() {
       const s = LISTENING_SETS[lsIdx % LISTENING_SETS.length];
       $("posVal").textContent = `${lsIdx+1}/${LISTENING_SETS.length}`;
-      $("lsTag").textContent = s.sec; $("lsTitle").textContent = s.title;
-      $("lsAcc").textContent = `${pctOf(state.stats.ls)}%`;
+      $("lsTag").textContent = s.sec; $("lsTitle").textContent = s.title; $("lsAcc").textContent = `${pctOf(state.stats.ls)}%`;
       $("lsScriptBody").textContent = s.script; $("lsScriptDrawer").classList.remove("open"); $("lsRep").style.display = "none";
       paintChoiceQuestions($("lsQuestions"), s.questions, `ls_${lsIdx}`);
     }
     function renderRd() {
       const s = READING_SETS[rdIdx % READING_SETS.length];
       $("posVal").textContent = `${rdIdx+1}/${READING_SETS.length}`;
-      $("rdTag").textContent = s.tag; $("rdTitle").textContent = s.title;
+      $("rdTag").textContent = s.tag; $("rdTitle").textContent = s.title; $("rdAcc").textContent = `${pctOf(state.stats.rd)}%`;
       $("rdPassage").innerHTML = s.paras.map((p) => `<p>${esc(p)}</p>`).join("");
-      $("rdAcc").textContent = `${pctOf(state.stats.rd)}%`;
       $("rdHintBody").textContent = s.hint; $("rdHintDrawer").classList.remove("open"); $("rdRep").style.display = "none";
       paintChoiceQuestions($("rdQuestions"), s.questions, `rd_${rdIdx}`);
     }
     function renderSp() {
       const item = SP50[spIdx % SP50.length];
-      $("posVal").textContent = `${spIdx+1}/50`;
-      $("spTag").textContent = item.part; $("spPrompt").textContent = item.q; $("spRu").textContent = item.ru;
+      $("posVal").textContent = `${spIdx+1}/50`; $("spTag").textContent = item.part; $("spPrompt").textContent = item.q; $("spRu").textContent = item.ru;
       $("spReps").textContent = `${Math.min(3, Number(state.repsMap[item.id]||0))}/3`;
       $("spGuideBody").innerHTML = `<div><b>Проще:</b> ${esc(item.simple)}</div><div><b>Норм:</b> ${esc(item.clean)}</div>`;
       $("spGuideDrawer").classList.remove("open"); $("repSp").style.display = "none";
-      const a = auditText($("spArea").value, 0, false);
-      $("spWords").textContent = String(a.wc); renderAuditStrip($("spAudit"), a);
+      const a = auditText($("spArea").value, 0, false); $("spWords").textContent = String(a.wc); renderAuditStrip($("spAudit"), a);
     }
     function renderT1() {
       const item = T1_50[t1Idx % 50]; $("posVal").textContent = `${t1Idx+1}/50`;
       $("t1Prompt").textContent = item.q; $("t1Ru").textContent = item.ru; $("t1GuideBody").textContent = item.plan;
       $("t1GuideDrawer").classList.remove("open"); $("repT1").style.display = "none";
-      const a = auditText($("t1Area").value, 150, true);
-      $("w1").textContent = String(a.wc); $("s1").textContent = a.wc ? `${a.score}` : "—"; renderAuditStrip($("t1Audit"), a);
+      const a = auditText($("t1Area").value, 150, true); $("w1").textContent = String(a.wc); $("s1").textContent = a.wc ? `${a.score}` : "—"; renderAuditStrip($("t1Audit"), a);
     }
     function renderT2() {
       const item = T2_50[t2Idx % 50]; $("posVal").textContent = `${t2Idx+1}/50`;
       $("t2Prompt").textContent = item.q; $("t2Ru").textContent = item.ru; $("t2GuideBody").textContent = item.plan;
       $("t2GuideDrawer").classList.remove("open"); $("repT2").style.display = "none";
-      const a = auditText($("t2Area").value, 250, true);
-      $("w2").textContent = String(a.wc); $("s2").textContent = a.wc ? `${a.score}` : "—"; renderAuditStrip($("t2Audit"), a);
+      const a = auditText($("t2Area").value, 250, true); $("w2").textContent = String(a.wc); $("s2").textContent = a.wc ? `${a.score}` : "—"; renderAuditStrip($("t2Audit"), a);
     }
 
     function paintLearnedTable() {
       const wordsArr = Object.keys(state.vocab).filter((w) => state.vocab[w] === "learned");
-      $("vocabLearnedBody").innerHTML = wordsArr.length ? wordsArr.map((w, i) => `<tr><td>${i+1}</td><td><b>${esc(w)}</b></td><td style="color:var(--accent);">Выучил</td><td><button type="button" class="btn" style="padding:4px 9px;font-size:12px;" data-undo="${encodeURIComponent(w)}">Вернуть</button></td></tr>`).join("") : `<tr><td colspan="4" class="muted">Пока пусто.</td></tr>`;
+      $("vocabLearnedBody").innerHTML = wordsArr.length ? wordsArr.map((w, i) => `<tr><td>${i+1}</td><td><b>${esc(w)}</b></td><td style="color:var(--cyan);">${esc(translateWord(w))}</td><td style="color:var(--accent);">Выучил</td><td><button type="button" class="btn" style="padding:4px 9px;font-size:12px;" data-undo="${encodeURIComponent(w)}">Вернуть</button></td></tr>`).join("") : `<tr><td colspan="5" class="muted">Пока пусто.</td></tr>`;
       $("vocabLearnedBody").querySelectorAll("[data-undo]").forEach((b) => (b.onclick = () => { state.vocab[decodeURIComponent(b.dataset.undo)] = "unlearned"; save(); renderVocab(); }));
     }
     function renderVocab() {
@@ -816,13 +921,13 @@
       $("vSearchRow").style.display = isTable ? "none" : "flex"; $("vPager").style.display = isTable ? "none" : "flex";
       if (isTable) { paintLearnedTable(); return; }
       const q = ($("vSearch").value || "").trim().toLowerCase();
-      const arr = VOCAB.filter((w) => (!q || w.includes(q)) && (vTab === "all" || state.vocab[w] !== "learned"));
+      const arr = VOCAB.filter((w) => (!q || w.includes(q) || translateWord(w).toLowerCase().includes(q)) && (vTab === "all" || state.vocab[w] !== "learned"));
       const maxP = Math.max(0, Math.ceil(arr.length / 100) - 1); if (vPage > maxP) vPage = maxP;
       const slice = arr.slice(vPage * 100, vPage * 100 + 100);
       $("vPage").textContent = `${arr.length ? vPage*100+1 : 0}–${Math.min(arr.length, vPage*100+100)} / ${arr.length}`;
       $("vocabList").innerHTML = slice.map((w, i) => {
         const st = state.vocab[w] || "none";
-        return `<div class="item vocab-row"><div><b>${vPage*100+i+1}. ${esc(w)}</b> <span class="muted">· ${st==="learned"?"Выучил":st==="unlearned"?"Не выучил":"Новое"}</span></div><div class="row"><button type="button" class="btn ${st==="learned"?"primary":""}" style="padding:5px 10px;font-size:12px;" data-w="${encodeURIComponent(w)}" data-s="learned">Выучил</button><button type="button" class="btn ${st==="unlearned"?"rec":""}" style="padding:5px 10px;font-size:12px;" data-w="${encodeURIComponent(w)}" data-s="unlearned">Не выучил</button></div></div>`;
+        return `<div class="item vocab-row"><div><b>${vPage*100+i+1}. ${esc(w)}</b> — <span style="color:var(--cyan);">${esc(translateWord(w))}</span> <span class="muted">· ${st==="learned"?"Выучил":st==="unlearned"?"Не выучил":"Новое"}</span></div><div class="row"><button type="button" class="btn ${st==="learned"?"primary":""}" style="padding:5px 10px;font-size:12px;" data-w="${encodeURIComponent(w)}" data-s="learned">Выучил</button><button type="button" class="btn ${st==="unlearned"?"rec":""}" style="padding:5px 10px;font-size:12px;" data-w="${encodeURIComponent(w)}" data-s="unlearned">Не выучил</button></div></div>`;
       }).join("") || '<div class="muted">Пусто.</div>';
       $("vocabList").querySelectorAll("button[data-w]").forEach((b) => (b.onclick = () => { state.vocab[decodeURIComponent(b.dataset.w)] = b.dataset.s; save(); renderVocab(); }));
     }
@@ -835,8 +940,7 @@
     $("resetStatsBtn").onclick = () => { state.stats = { ls:safeStat(), rd:safeStat(), sp:safeStat(), wr:safeStat() }; save(); renderStats(); };
 
     document.querySelectorAll("#railNav button").forEach((b) => (b.onclick = () => {
-      stopLsSpeech();
-      view = b.dataset.view;
+      stopLsSpeech(); view = b.dataset.view;
       document.querySelectorAll("#railNav button").forEach((x) => x.classList.toggle("active", x === b));
       document.querySelectorAll(".view").forEach((v) => v.classList.toggle("active", v.id === "view-" + view));
       renderSubTabs();
@@ -851,8 +955,7 @@
     $("lsPrev").onclick = () => { stopLsSpeech(); lsIdx = (lsIdx - 1 + LISTENING_SETS.length) % LISTENING_SETS.length; renderSubTabs(); renderLs(); };
     $("lsNext").onclick = () => { stopLsSpeech(); lsIdx = (lsIdx + 1) % LISTENING_SETS.length; renderSubTabs(); renderLs(); };
     $("lsGrade").onclick = () => {
-      const s = LISTENING_SETS[lsIdx % LISTENING_SETS.length];
-      const res = gradeChoiceQuestions($("lsQuestions"), s.questions, `ls_${lsIdx}`);
+      const s = LISTENING_SETS[lsIdx % LISTENING_SETS.length], res = gradeChoiceQuestions($("lsQuestions"), s.questions, `ls_${lsIdx}`);
       state.stats.ls.ok += res.ok; state.stats.ls.total += res.total; touchStreak();
       state.logs.unshift({ type: "LISTENING", text: `${s.sec}: ${res.ok}/${res.total}`, note: s.title, at: new Date().toLocaleTimeString().slice(0,5) });
       save(); $("lsAcc").textContent = `${pctOf(state.stats.ls)}%`;
@@ -863,8 +966,7 @@
     $("rdPrev").onclick = () => { rdIdx = (rdIdx - 1 + READING_SETS.length) % READING_SETS.length; renderSubTabs(); renderRd(); };
     $("rdNext").onclick = () => { rdIdx = (rdIdx + 1) % READING_SETS.length; renderSubTabs(); renderRd(); };
     $("rdGrade").onclick = () => {
-      const s = READING_SETS[rdIdx % READING_SETS.length];
-      const res = gradeChoiceQuestions($("rdQuestions"), s.questions, `rd_${rdIdx}`);
+      const s = READING_SETS[rdIdx % READING_SETS.length], res = gradeChoiceQuestions($("rdQuestions"), s.questions, `rd_${rdIdx}`);
       state.stats.rd.ok += res.ok; state.stats.rd.total += res.total; touchStreak();
       state.logs.unshift({ type: "READING", text: `${s.title}: ${res.ok}/${res.total}`, note: s.tag, at: new Date().toLocaleTimeString().slice(0,5) });
       save(); $("rdAcc").textContent = `${pctOf(state.stats.rd)}%`;
@@ -905,18 +1007,11 @@
 
     const commitWritingOrSpeaking = (kind, text, minWords, el, spItem = null) => {
       const clean = String(text || "").trim(); if (!clean) return;
-      const a = auditText(clean, minWords, !spItem);
-      touchStreak();
-      if (spItem) {
-        state.repsMap[spItem.id] = Math.min(3, Number(state.repsMap[spItem.id]||0) + 1);
-        state.stats.sp.total++; if (a.passed) state.stats.sp.ok++; renderSp();
-      } else {
-        state.stats.wr.total++; if (a.passed) state.stats.wr.ok++;
-      }
+      const a = auditText(clean, minWords, !spItem); touchStreak();
+      if (spItem) { state.repsMap[spItem.id] = Math.min(3, Number(state.repsMap[spItem.id]||0) + 1); state.stats.sp.total++; if (a.passed) state.stats.sp.ok++; renderSp(); }
+      else { state.stats.wr.total++; if (a.passed) state.stats.wr.ok++; }
       state.logs.unshift({ type: kind, text: clean, note: `Band ~${a.score} · ${a.flags.map((f)=>f.label).join(", ")}`, at: new Date().toLocaleTimeString().slice(0,5) });
-      save();
-      el.style.display = "grid";
-      el.innerHTML = `<div><b>Band ~${a.score}</b> · ${a.passed ? "Зачёт" : "Нужны правки"}</div><div class="muted">${esc(a.flags.map((f)=>f.label).join(" · "))}</div>`;
+      save(); el.style.display = "grid"; el.innerHTML = `<div><b>Band ~${a.score}</b> · ${a.passed ? "Зачёт" : "Нужны правки"}</div><div class="muted">${esc(a.flags.map((f)=>f.label).join(" · "))}</div>`;
     };
 
     $("spGuideBtn").onclick = () => $("spGuideDrawer").classList.toggle("open");
@@ -941,7 +1036,7 @@
     document.querySelectorAll("#pTabs button").forEach((b) => (b.onclick = () => { pTab = b.dataset.p; document.querySelectorAll("#pTabs button").forEach((x) => x.classList.toggle("primary", x === b)); renderPacks(); }));
 
     $("clrLogs").onclick = () => { state.logs = []; save(); renderJournal(); };
-    $("expBtn").onclick = () => { const url = URL.createObjectURL(new Blob([JSON.stringify(state, null, 2)], { type: "application/json" })); const a = document.createElement("a"); a.href = url; a.download = "bandshift-v9-backup.json"; a.click(); setTimeout(() => URL.revokeObjectURL(url), 1000); };
+    $("expBtn").onclick = () => { const url = URL.createObjectURL(new Blob([JSON.stringify(state, null, 2)], { type: "application/json" })); const a = document.createElement("a"); a.href = url; a.download = "bandshift-v10-backup.json"; a.click(); setTimeout(() => URL.revokeObjectURL(url), 1000); };
     $("impBtn").onclick = () => $("impFile").click();
     $("impFile").onchange = (e) => {
       const f = e.target.files?.[0]; if (!f) return;
@@ -959,47 +1054,23 @@
     async function callProvider(prompt) {
       const key = String(state.ai.key || "").trim();
       if (!key) throw new Error("Ключ пустой — вставь его во вкладке AI-ключ.");
-
       if (state.ai.provider === "openai") {
-        const r = await fetch("https://api.openai.com/v1/chat/completions", {
-          method: "POST",
-          headers: { "Content-Type": "application/json", Authorization: `Bearer ${key}` },
-          body: JSON.stringify({ model: "gpt-4o-mini", messages: [{ role: "user", content: prompt }] })
-        });
+        const r = await fetch("https://api.openai.com/v1/chat/completions", { method: "POST", headers: { "Content-Type": "application/json", Authorization: `Bearer ${key}` }, body: JSON.stringify({ model: "gpt-4o-mini", messages: [{ role: "user", content: prompt }] }) });
         const data = await r.json().catch(() => ({}));
         if (!r.ok) throw new Error(`OpenAI ${r.status}: ${data?.error?.message || "запрос отклонён"}`);
-        const out = data?.choices?.[0]?.message?.content;
-        if (!out) throw new Error("OpenAI вернул пустой ответ.");
-        return out;
+        return data?.choices?.[0]?.message?.content || "Пусто.";
       }
-
-      const r = await fetch(
-        `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(key)}`,
-        {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ contents: [{ parts: [{ text: prompt }] }] })
-        }
-      );
+      const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(key)}`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ contents: [{ parts: [{ text: prompt }] }] }) });
       const data = await r.json().catch(() => ({}));
       if (!r.ok) throw new Error(`Gemini ${r.status}: ${data?.error?.message || "запрос отклонён"}`);
-      const parts = data?.candidates?.[0]?.content?.parts || [];
-      const out = parts.map((p) => p?.text || "").join("").trim();
-      if (!out) throw new Error("Gemini вернул пустой ответ (проверь лимиты/безопасность).");
-      return out;
+      return (data?.candidates?.[0]?.content?.parts || []).map((p) => p?.text || "").join("").trim() || "Пусто.";
     }
-
     const askAi = async (text, sec, el) => {
       const clean = String(text || "").trim(); if (!clean) return;
       if (!state.ai.key) { el.style.display = "grid"; el.innerHTML = `<div class="muted">Добавь ключ во вкладке «AI-ключ».</div>`; return; }
       el.style.display = "grid"; el.innerHTML = `<div class="muted">AI проверяет...</div>`;
-      try {
-        const reply = await callProvider(`Жёсткий репетитор IELTS (${sec}): ошибки + исправленный вариант. Текст: ${clean}`);
-        touchStreak(); state.logs.unshift({ type: `AI·${sec}`, text: clean.slice(0,160), note: reply.slice(0,200), at: new Date().toLocaleTimeString().slice(0,5) }); save();
-        el.innerHTML = `<div style="color:var(--cyan);white-space:pre-line;">${esc(reply)}</div>`;
-      } catch (err) {
-        el.innerHTML = `<div class="muted">${esc(err?.message || "Ошибка AI.")}</div>`;
-      }
+      try { const reply = await callProvider(`Жёсткий репетитор IELTS (${sec}): ошибки + исправленный вариант. Текст: ${clean}`); touchStreak(); state.logs.unshift({ type: `AI·${sec}`, text: clean.slice(0,160), note: reply.slice(0,200), at: new Date().toLocaleTimeString().slice(0,5) }); save(); el.innerHTML = `<div style="color:var(--cyan);white-space:pre-line;">${esc(reply)}</div>`; }
+      catch (err) { el.innerHTML = `<div class="muted">${esc(err?.message || "Ошибка AI.")}</div>`; }
     };
     $("lsAi").onclick = () => askAi(LISTENING_SETS[lsIdx%LISTENING_SETS.length].script, "Listening", $("lsRep"));
     $("rdAi").onclick = () => askAi(READING_SETS[rdIdx%READING_SETS.length].paras.join(" "), "Reading", $("rdRep"));
@@ -1020,12 +1091,8 @@
       if (!state.ai.key) { state.aiChat.push({ role: "a", text: "Добавь ключ во вкладке «AI-ключ»." }); save(); paintChat(); return; }
       const ctx = view === "task2" ? $("t2Area").value : view === "task1" ? $("t1Area").value : view === "speaking" ? $("spArea").value : view === "reading" ? READING_SETS[rdIdx%READING_SETS.length].paras.join(" ") : LISTENING_SETS[lsIdx%LISTENING_SETS.length].script;
       const hist = state.aiChat.slice(-8).map((m) => `${m.role==="u"?"User":"AI"}: ${m.text}`).join("\n");
-      try {
-        const reply = await callProvider(`Короткий разбор IELTS. Раздел: ${view}. Контекст: ${ctx.slice(0,800)}\n${hist}\nВопрос: ${text}`);
-        state.aiChat.push({ role: "a", text: reply || "Пусто." });
-      } catch (err) {
-        state.aiChat.push({ role: "a", text: err?.message || "Ошибка запроса." });
-      }
+      try { const reply = await callProvider(`Короткий разбор IELTS. Раздел: ${view}. Контекст: ${ctx.slice(0,800)}\n${hist}\nВопрос: ${text}`); state.aiChat.push({ role: "a", text: reply || "Пусто." }); }
+      catch (err) { state.aiChat.push({ role: "a", text: err?.message || "Ошибка запроса." }); }
       state.aiChat = state.aiChat.slice(-40); save(); paintChat();
     };
     $("aiFab").onclick = () => { syncAiFab(); paintChat(); $("aiDrawer").classList.toggle("open"); };
