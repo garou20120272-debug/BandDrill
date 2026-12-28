@@ -77,12 +77,35 @@
     th, td { padding: 10px 12px; border-bottom: 1px solid var(--line); text-align: left; }
     th { color: var(--muted); font-weight: 600; background: rgba(19,28,35,0.65); }
     tr:last-child td { border-bottom: none; }
+
+    /* Floating AI button + right drawer */
+    .ai-fab {
+      position: fixed; right: 20px; bottom: 20px; z-index: 40;
+      width: 50px; height: 50px; border-radius: 15px; cursor: pointer;
+      border: 1px solid var(--glow); background: var(--surface-2); color: var(--accent);
+      display: grid; place-items: center; box-shadow: 0 12px 30px rgba(0,0,0,0.45);
+      transition: 0.2s var(--ease);
+    }
+    .ai-fab:hover { transform: translateY(-2px); }
+    .ai-fab svg { width: 24px; height: 24px; }
+    .ai-drawer {
+      position: fixed; top: 0; right: 0; z-index: 50; width: min(390px, 100vw); height: 100vh;
+      background: #0b1116; border-left: 1px solid var(--line); padding: 18px;
+      display: none; flex-direction: column; gap: 12px;
+    }
+    .ai-drawer.open { display: flex; }
+    .ai-msgs { flex: 1; overflow: auto; display: grid; gap: 8px; align-content: start; }
+    .ai-msg { padding: 10px 12px; border-radius: 11px; font-size: 13px; line-height: 1.45; overflow-wrap: anywhere; white-space: pre-line; }
+    .ai-msg.u { background: rgba(34,211,238,0.12); border: 1px solid rgba(34,211,238,0.25); }
+    .ai-msg.a { background: var(--surface-2); border: 1px solid var(--line); }
+
     @media (max-width: 820px) {
       body { grid-template-columns: 1fr; }
       .rail { position: static; height: auto; border-right: none; border-bottom: 1px solid var(--line); padding: 12px; }
       .nav { flex-direction: row; overflow-x: auto; }
       .nav button { white-space: nowrap; }
       .main { padding: 16px; }
+      .ai-fab { right: 14px; bottom: 14px; width: 46px; height: 46px; }
     }
   </style>
 </head>
@@ -283,12 +306,36 @@
     </section>
   </main>
 
+  <button type="button" class="ai-fab" id="aiFab" title="Чат с AI" aria-label="Чат с AI">
+    <span id="aiFabIcon"></span>
+  </button>
+
+  <aside class="ai-drawer" id="aiDrawer">
+    <div class="top">
+      <span class="tag" id="aiDrawerTag">AI · GEMINI</span>
+      <div class="row">
+        <button type="button" class="btn" id="aiClearChat" style="padding:5px 9px;font-size:12px;">Очистить</button>
+        <button type="button" class="btn" id="aiClose" style="padding:5px 9px;font-size:12px;">✕</button>
+      </div>
+    </div>
+    <div class="row">
+      <button type="button" class="btn" data-q="Исправь самым быстрым и простым способом, без воды." style="padding:6px 10px;font-size:12px;">Быстрый фикс</button>
+      <button type="button" class="btn" data-q="Разбери главную ошибку в моём текущем ответе." style="padding:6px 10px;font-size:12px;">В чём ошибка</button>
+    </div>
+    <div class="ai-msgs" id="aiMsgs"></div>
+    <textarea id="aiInput" rows="2" placeholder="Спроси, как исправить..."></textarea>
+    <button type="button" class="btn primary" id="aiSend">Отправить</button>
+  </aside>
+
   <script>
     "use strict";
     const $ = (id) => document.getElementById(id);
-    const STORE = "bandshift_studio_v3";
+    const STORE = "bandshift_studio_v4";
     const today = () => new Date().toISOString().slice(0, 10);
     const esc = (s) => String(s ?? "").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
+
+    const SVG_GEMINI = '<svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 2c.7 5.2 4.8 9.3 10 10-5.2.7-9.3 4.8-10 10-.7-5.2-4.8-9.3-10-10 5.2-.7 9.3-4.8 10-10Z" fill="currentColor"/></svg>';
+    const SVG_OPENAI = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="12" r="7.5"/><path d="M12 4.5v5M12 14.5v5M4.5 12h5M14.5 12h5"/></svg>';
 
     const SP_SEEDS = [
       ["Do you drink enough water every day?", "Пьёшь достаточно воды?", "I drink water daily.", "I drink enough water every day."],
@@ -349,9 +396,10 @@
           logs: Array.isArray(d.logs) ? d.logs.slice(0, 120) : [],
           vocab: d.vocab && typeof d.vocab === "object" ? d.vocab : {},
           repsMap: d.repsMap && typeof d.repsMap === "object" ? d.repsMap : {},
-          ai: { provider: d.ai?.provider || "gemini", key: d.ai?.key || "" }
+          ai: { provider: d.ai?.provider || "gemini", key: d.ai?.key || "" },
+          aiChat: Array.isArray(d.aiChat) ? d.aiChat.slice(-40) : []
         };
-      } catch { return { streak: 0, lastDay: "", logs: [], vocab: {}, repsMap: {}, ai: { provider: "gemini", key: "" } }; }
+      } catch { return { streak: 0, lastDay: "", logs: [], vocab: {}, repsMap: {}, ai: { provider: "gemini", key: "" }, aiChat: [] }; }
     })();
     if (state.lastDay && state.lastDay !== today()) {
       if ((new Date(today() + "T00:00:00") - new Date(state.lastDay + "T00:00:00")) / 86400000 > 1) state.streak = 0;
@@ -380,21 +428,28 @@
       el.style.display = "grid";
       el.innerHTML = `<div><b>Вариант:</b> ${esc(r.out)}</div><div class="muted">${esc(r.notes.join(" "))} · Слов: ${r.w}</div>${ai ? `<div style="color:var(--cyan);white-space:pre-line;">${esc(ai)}</div>` : ""}`;
     }
+    async function callProvider(prompt) {
+      if (state.ai.provider === "openai") {
+        const r = await fetch("https://api.openai.com/v1/chat/completions", {
+          method: "POST",
+          headers: { "Content-Type": "application/json", Authorization: `Bearer ${state.ai.key}` },
+          body: JSON.stringify({ model: "gpt-4o-mini", messages: [{ role: "user", content: prompt }] })
+        });
+        return (await r.json())?.choices?.[0]?.message?.content || "";
+      }
+      const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(state.ai.key)}`, {
+        method: "POST", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ contents: [{ parts: [{ text: prompt }] }] })
+      });
+      return (await r.json())?.candidates?.[0]?.content?.parts?.[0]?.text || "";
+    }
     async function askAi(text, sec, el) {
       const clean = text.trim(); if (!clean) return;
       const base = fixText(clean);
       if (!state.ai.key) { renderRep(el, base, "Ключ не задан — локальная правка."); return; }
       el.style.display = "grid"; el.innerHTML = `<div class="muted">AI проверяет...</div>`;
-      const prompt = `Исправь ${sec} коротко и просто на русском (без пафоса): исправленный вариант + 1-2 причины. Текст: ${clean}`;
       try {
-        let reply = "";
-        if (state.ai.provider === "gemini") {
-          const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(state.ai.key)}`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ contents: [{ parts: [{ text: prompt }] }] }) });
-          reply = (await r.json())?.candidates?.[0]?.content?.parts?.[0]?.text || "";
-        } else {
-          const r = await fetch("https://api.openai.com/v1/chat/completions", { method: "POST", headers: { "Content-Type": "application/json", Authorization: `Bearer ${state.ai.key}` }, body: JSON.stringify({ model: "gpt-4o-mini", messages: [{ role: "user", content: prompt }] }) });
-          reply = (await r.json())?.choices?.[0]?.message?.content || "";
-        }
+        const reply = await callProvider(`Исправь ${sec} коротко и просто на русском (без пафоса): исправленный вариант + 1-2 причины. Текст: ${clean}`);
         touchStreak();
         state.logs.unshift({ type: `AI·${sec}`, text: clean, note: reply.slice(0, 220), at: new Date().toLocaleTimeString().slice(0, 5) });
         save(); renderRep(el, base, reply);
@@ -429,7 +484,6 @@
       const item = T2_30[t2Idx % 30]; $("t2Prompt").textContent = item.q; $("t2Ru").textContent = item.ru; $("posVal").textContent = `${(t2Idx % 30) + 1}/30`;
       $("t2GuideBody").textContent = item.plan; $("t2GuideDrawer").classList.remove("open"); $("repT2").style.display = "none";
     }
-
     function paintLearnedTable() {
       const wordsArr = Object.keys(state.vocab).filter((w) => state.vocab[w] === "learned");
       $("vocabLearnedBody").innerHTML = wordsArr.length
@@ -437,7 +491,6 @@
         : `<tr><td colspan="4" class="muted">Пока пусто — жми «Выучил» у слов.</td></tr>`;
       $("vocabLearnedBody").querySelectorAll("[data-undo]").forEach((b) => (b.onclick = () => { state.vocab[decodeURIComponent(b.dataset.undo)] = "unlearned"; save(); renderVocab(); }));
     }
-
     function renderVocab() {
       let l = 0, u = 0;
       for (const w of VOCAB) { if (state.vocab[w] === "learned") l++; else if (state.vocab[w] === "unlearned") u++; }
@@ -461,7 +514,6 @@
       }).join("") || '<div class="muted">Пусто.</div>';
       $("vocabList").querySelectorAll("button[data-w]").forEach((b) => (b.onclick = () => { state.vocab[decodeURIComponent(b.dataset.w)] = b.dataset.s; save(); renderVocab(); }));
     }
-
     function renderRules() {
       const arr = rCat === "all" ? RULES : RULES.filter((r) => r.c === rCat);
       $("rulesList").innerHTML = arr.map((r) => `<div class="item"><b>${esc(r.t)}</b><div class="muted">${esc(r.d)}</div><div style="color:var(--cyan);">Пример: ${esc(r.e)}</div></div>`).join("");
@@ -479,7 +531,7 @@
       if (view === "vocab") renderVocab(); if (view === "rules") renderRules(); if (view === "journal") renderJournal();
     }));
 
-    // Mic + Dark Deck + Memory cleanup
+    // Mic + Deck
     const bars = Array.from({ length: 24 }, () => { const el = document.createElement("div"); el.className = "bar"; $("bars").appendChild(el); return el; });
     const audio = new Audio(); let audioUrl = "", rec = null, chunks = [], recog = null, ctx = null, raf = null, t0 = 0;
     const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
@@ -509,11 +561,8 @@
     $("stopBtn").onclick = () => { if (rec && rec.state !== "inactive") rec.stop(); if (recog) { try { recog.stop(); } catch {} recog = null; } $("recBtn").disabled = false; $("recBtn").classList.remove("rec"); $("stopBtn").disabled = true; };
     $("speakSampleBtn").onclick = () => {
       if (!("speechSynthesis" in window)) return;
-      const item = spPool()[spIdx % spPool().length];
-      const u = new SpeechSynthesisUtterance(item.clean);
-      u.lang = $("langSelect").value;
-      window.speechSynthesis.cancel();
-      window.speechSynthesis.speak(u);
+      const u = new SpeechSynthesisUtterance(spPool()[spIdx % spPool().length].clean);
+      u.lang = $("langSelect").value; window.speechSynthesis.cancel(); window.speechSynthesis.speak(u);
     };
     $("playBtn").onclick = () => { if (!audio.src) return; if (audio.paused) { audio.play(); $("playBtn").textContent = "❚❚"; } else { audio.pause(); $("playBtn").textContent = "▶"; } };
     $("trackBar").onclick = (e) => { if (!audio.duration) return; const r = e.currentTarget.getBoundingClientRect(); audio.currentTime = ((e.clientX - r.left) / r.width) * audio.duration; $("trackFill").style.width = `${(audio.currentTime / audio.duration) * 100}%`; };
@@ -555,12 +604,44 @@
 
     $("clrLogs").onclick = () => { state.logs = []; save(); renderJournal(); };
     $("expBtn").onclick = () => { const url = URL.createObjectURL(new Blob([JSON.stringify(state, null, 2)], { type: "application/json" })); const a = document.createElement("a"); a.href = url; a.download = "bandshift-backup.json"; a.click(); setTimeout(() => URL.revokeObjectURL(url), 1000); };
-    $("aiProvider").value = state.ai.provider; $("aiKey").value = state.ai.key;
-    $("aiStatus").textContent = state.ai.key ? "Ключ сохранён." : "Локальный режим.";
-    $("saveAi").onclick = () => { state.ai = { provider: $("aiProvider").value, key: $("aiKey").value.trim() }; save(); $("aiStatus").textContent = "Сохранено."; };
-    $("delAi").onclick = () => { state.ai.key = ""; $("aiKey").value = ""; save(); $("aiStatus").textContent = "Удалено."; };
 
-    save(); renderSubTabs(); renderSp();
+    const syncAiFab = () => {
+      const isOa = state.ai.provider === "openai";
+      $("aiFabIcon").innerHTML = isOa ? SVG_OPENAI : SVG_GEMINI;
+      $("aiDrawerTag").textContent = `AI · ${isOa ? "OPENAI" : "GEMINI"}`;
+      $("aiStatus").textContent = state.ai.key ? "Ключ сохранён." : "Локальный режим.";
+    };
+    $("aiProvider").value = state.ai.provider; $("aiKey").value = state.ai.key;
+    $("saveAi").onclick = () => { state.ai = { provider: $("aiProvider").value, key: $("aiKey").value.trim() }; save(); syncAiFab(); };
+    $("delAi").onclick = () => { state.ai.key = ""; $("aiKey").value = ""; save(); syncAiFab(); };
+
+    // Floating AI Chat
+    const paintChat = () => {
+      $("aiMsgs").innerHTML = state.aiChat.length
+        ? state.aiChat.map((m) => `<div class="ai-msg ${m.role}">${esc(m.text)}</div>`).join("")
+        : '<div class="muted">Спроси про текущий ответ или жми быструю кнопку.</div>';
+      $("aiMsgs").scrollTop = $("aiMsgs").scrollHeight;
+    };
+    const sendChat = async (customText) => {
+      const text = String(customText ?? $("aiInput").value).trim(); if (!text) return;
+      if (!customText) $("aiInput").value = "";
+      state.aiChat.push({ role: "u", text }); save(); paintChat();
+      if (!state.ai.key) { state.aiChat.push({ role: "a", text: "Добавь ключ во вкладке «AI-ключ»." }); save(); paintChat(); return; }
+      const ctx = `Раздел: ${view}. Текст: ${$(view === "task1" ? "t1Area" : view === "task2" ? "t2Area" : "spArea")?.value || ""}`;
+      const hist = state.aiChat.slice(-8).map((m) => `${m.role === "u" ? "User" : "AI"}: ${m.text}`).join("\n");
+      try {
+        const reply = await callProvider(`Короткий практический репетитор английского. ${ctx}\n${hist}\nВопрос: ${text}`);
+        state.aiChat.push({ role: "a", text: reply || "Пустой ответ." });
+      } catch { state.aiChat.push({ role: "a", text: "Ошибка запроса." }); }
+      state.aiChat = state.aiChat.slice(-40); save(); paintChat();
+    };
+    $("aiFab").onclick = () => { syncAiFab(); paintChat(); $("aiDrawer").classList.toggle("open"); };
+    $("aiClose").onclick = () => $("aiDrawer").classList.remove("open");
+    $("aiClearChat").onclick = () => { state.aiChat = []; save(); paintChat(); };
+    $("aiSend").onclick = () => sendChat();
+    document.querySelectorAll("#aiDrawer [data-q]").forEach((b) => (b.onclick = () => sendChat(b.dataset.q)));
+
+    save(); syncAiFab(); renderSubTabs(); renderSp();
   </script>
 </body>
 </html>
