@@ -3,945 +3,490 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>BandShift — Active Recall Trainer</title>
+  <title>BandShift Studio</title>
   <style>
     :root {
-      --bg: #0b0f12;
-      --surface: #11171c;
-      --surface-2: #161e24;
-      --border: #232f38;
-      --text: #edf2f5;
-      --muted: #8b9aa6;
-      --accent: #10b981;
-      --accent-hover: #059669;
-      --accent-soft: rgba(16, 185, 129, 0.12);
-      --warn: #f59e0b;
-      --danger: #ef4444;
-      --radius: 14px;
+      --bg: #070a0d;
+      --panel: #0e1419;
+      --panel-2: #141d24;
+      --line: rgba(255, 255, 255, 0.08);
+      --text: #f3f6f8;
+      --muted: #8fa0ad;
+      --accent: #34d399;
+      --accent-2: #22d3ee;
+      --warn: #fbbf24;
+      --bad: #f87171;
+      --ease: cubic-bezier(0.22, 1, 0.36, 1);
     }
 
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-      font-family: Inter, system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
-    }
-
+    * { box-sizing: border-box; margin: 0; padding: 0; }
     body {
-      background: var(--bg);
+      background:
+        radial-gradient(900px 500px at 15% -10%, rgba(52, 211, 153, 0.14), transparent 60%),
+        radial-gradient(700px 420px at 90% 0%, rgba(34, 211, 238, 0.10), transparent 55%),
+        var(--bg);
       color: var(--text);
+      font-family: "Inter", system-ui, -apple-system, sans-serif;
       min-height: 100vh;
       display: grid;
-      grid-template-columns: 240px 1fr;
+      grid-template-columns: 220px 1fr;
     }
 
-    /* Sidebar */
-    .sidebar {
-      background: var(--surface);
-      border-right: 1px solid var(--border);
-      padding: 24px 16px;
+    .rail {
+      border-right: 1px solid var(--line);
+      padding: 24px 14px;
       display: flex;
       flex-direction: column;
-      gap: 28px;
+      gap: 24px;
+      background: rgba(10, 14, 18, 0.72);
+      backdrop-filter: blur(14px);
     }
-
-    .brand {
-      font-size: 20px;
+    .logo {
       font-weight: 800;
-      letter-spacing: -0.4px;
+      letter-spacing: -0.03em;
+      font-size: 19px;
       padding: 0 10px;
       display: flex;
       align-items: center;
-      gap: 8px;
+      gap: 10px;
     }
-
-    .brand-dot {
-      width: 10px;
-      height: 10px;
-      border-radius: 50%;
+    .pulse {
+      width: 9px; height: 9px; border-radius: 50%;
       background: var(--accent);
-      box-shadow: 0 0 12px rgba(16, 185, 129, 0.6);
+      box-shadow: 0 0 0 0 rgba(52, 211, 153, 0.7);
+      animation: pulse 2.2s infinite;
+    }
+    @keyframes pulse {
+      0% { box-shadow: 0 0 0 0 rgba(52, 211, 153, 0.65); }
+      70% { box-shadow: 0 0 0 10px rgba(52, 211, 153, 0); }
+      100% { box-shadow: 0 0 0 0 rgba(52, 211, 153, 0); }
     }
 
-    .nav {
-      display: flex;
-      flex-direction: column;
-      gap: 6px;
-    }
-
+    .nav { display: flex; flex-direction: column; gap: 4px; }
     .nav button {
       all: unset;
       cursor: pointer;
-      padding: 11px 12px;
+      padding: 10px 12px;
       border-radius: 10px;
       color: var(--muted);
       font-size: 14px;
       font-weight: 500;
-      transition: background 0.15s, color 0.15s;
+      transition: transform 0.25s var(--ease), background 0.25s var(--ease), color 0.2s;
     }
-
-    .nav button:hover {
-      background: var(--surface-2);
-      color: var(--text);
-    }
-
+    .nav button:hover { color: var(--text); transform: translateX(3px); background: rgba(255,255,255,0.03); }
     .nav button.active {
-      background: var(--accent-soft);
-      color: var(--accent);
-      font-weight: 600;
-    }
-
-    .sidebar-footer {
-      margin-top: auto;
-      padding: 12px;
-      border-top: 1px solid var(--border);
-      font-size: 12px;
-      color: var(--muted);
-      display: grid;
-      gap: 4px;
-    }
-
-    /* Main Layout */
-    .main {
-      display: flex;
-      flex-direction: column;
-      min-width: 0;
-    }
-
-    .topbar {
-      padding: 18px 28px;
-      border-bottom: 1px solid var(--border);
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 16px;
-      flex-wrap: wrap;
-      background: rgba(11, 15, 18, 0.85);
-      backdrop-filter: blur(8px);
-      position: sticky;
-      top: 0;
-      z-index: 10;
-    }
-
-    .page-title {
-      font-size: 16px;
-      font-weight: 600;
-    }
-
-    .top-stats {
-      display: flex;
-      gap: 12px;
-      flex-wrap: wrap;
-    }
-
-    .pill {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      padding: 6px 12px;
-      border-radius: 99px;
-      font-size: 12px;
-      color: var(--muted);
-    }
-
-    .pill b {
       color: var(--text);
-      margin-left: 4px;
+      background: linear-gradient(90deg, rgba(52,211,153,0.16), rgba(34,211,238,0.05));
+      border: 1px solid rgba(52,211,153,0.28);
     }
 
-    .content {
-      padding: 28px;
-      max-width: 880px;
-      width: 100%;
-      display: grid;
-      gap: 20px;
-    }
-
-    .view {
-      display: none;
-      gap: 18px;
-    }
-
-    .view.active {
-      display: grid;
-    }
-
-    /* Controls & Cards */
-    .row {
-      display: flex;
-      gap: 10px;
-      flex-wrap: wrap;
-      align-items: center;
-    }
-
-    .space {
-      justify-content: space-between;
-    }
-
-    .seg {
-      display: inline-flex;
-      background: var(--surface);
-      border: 1px solid var(--border);
-      padding: 4px;
-      border-radius: 12px;
-      gap: 4px;
-      flex-wrap: wrap;
-    }
-
-    .seg button {
-      background: transparent;
-      border: none;
+    .wrap { padding: 28px; max-width: 920px; width: 100%; display: grid; gap: 20px; align-content: start; }
+    .head { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
+    .chips { display: flex; gap: 8px; flex-wrap: wrap; }
+    .chip {
+      border: 1px solid var(--line);
+      background: var(--panel);
+      padding: 7px 12px;
+      border-radius: 999px;
+      font-size: 12px;
       color: var(--muted);
-      padding: 8px 14px;
-      border-radius: 8px;
-      font-size: 13px;
-      font-weight: 600;
-      cursor: pointer;
-      transition: 0.15s;
     }
+    .chip b { color: var(--text); margin-left: 4px; }
 
-    .seg button.active {
-      background: var(--surface-2);
-      color: var(--accent);
+    .tabs { display: flex; gap: 6px; flex-wrap: wrap; background: var(--panel); padding: 5px; border-radius: 12px; border: 1px solid var(--line); width: fit-content; }
+    .tabs button {
+      all: unset; cursor: pointer; padding: 8px 13px; border-radius: 8px; font-size: 13px; font-weight: 600; color: var(--muted);
+      transition: background 0.25s var(--ease), color 0.2s;
+    }
+    .tabs button.active { background: var(--panel-2); color: var(--accent); }
+
+    .view { display: none; }
+    .view.active { display: grid; gap: 16px; animation: rise 0.35s var(--ease); }
+    @keyframes rise {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
     }
 
     .card {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
+      background: linear-gradient(180deg, rgba(20,29,36,0.72), rgba(14,20,25,0.92));
+      border: 1px solid var(--line);
+      border-radius: 18px;
       padding: 24px;
       display: grid;
-      gap: 18px;
+      gap: 16px;
+      transition: border-color 0.25s var(--ease);
     }
+    .prompt { font-size: 20px; line-height: 1.45; font-weight: 600; letter-spacing: -0.015em; }
+    .hint { font-size: 14px; color: var(--muted); line-height: 1.5; }
 
-    .card-head {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 12px;
-    }
-
-    .tag {
-      font-size: 11px;
-      font-weight: 700;
-      letter-spacing: 0.6px;
-      text-transform: uppercase;
-      color: var(--accent);
-      background: var(--accent-soft);
-      padding: 5px 10px;
-      border-radius: 6px;
-    }
-
-    .timer {
-      font-size: 28px;
-      font-weight: 800;
-      font-variant-numeric: tabular-nums;
-      color: var(--text);
-    }
-
-    .timer.low {
-      color: var(--warn);
-    }
-
-    .prompt {
-      font-size: 20px;
-      line-height: 1.5;
-      font-weight: 600;
-      word-break: break-word;
-    }
-
-    .answer-box {
-      display: none;
-      background: var(--surface-2);
-      border: 1px solid var(--border);
-      border-left: 3px solid var(--accent);
-      border-radius: 10px;
-      padding: 16px;
-      gap: 8px;
-    }
-
-    .answer-box.open {
-      display: grid;
-    }
-
-    .answer-target {
-      font-size: 16px;
-      line-height: 1.5;
-      font-weight: 600;
-      color: #d1fae5;
-      word-break: break-word;
-    }
-
-    .answer-note {
-      font-size: 14px;
-      color: var(--muted);
-      line-height: 1.45;
-    }
-
-    /* Buttons */
+    .row { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
     .btn {
-      background: var(--surface-2);
-      color: var(--text);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 10px 16px;
-      font-size: 14px;
-      font-weight: 600;
-      cursor: pointer;
-      transition: 0.15s;
+      cursor: pointer; border: 1px solid var(--line); background: var(--panel-2); color: var(--text);
+      padding: 10px 15px; border-radius: 11px; font-size: 13px; font-weight: 600;
+      transition: transform 0.18s var(--ease), background 0.2s, border-color 0.2s;
+    }
+    .btn:hover { transform: translateY(-1px); border-color: rgba(255,255,255,0.2); }
+    .btn:active { transform: translateY(0) scale(0.98); }
+    .btn.go { background: var(--accent); border-color: var(--accent); color: #04140e; }
+    .btn.rec { background: rgba(248,113,113,0.18); border-color: var(--bad); color: #fecaca; }
+
+    .drawer {
+      display: grid; grid-template-rows: 0fr; transition: grid-template-rows 0.35s var(--ease);
+    }
+    .drawer.open { grid-template-rows: 1fr; }
+    .drawer > div { overflow: hidden; }
+    .analysis {
+      margin-top: 6px; padding: 16px; border-radius: 12px;
+      background: rgba(7, 10, 13, 0.72); border: 1px solid rgba(52, 211, 153, 0.25);
+      display: grid; gap: 8px; font-size: 14px; line-height: 1.55;
     }
 
-    .btn:hover {
-      border-color: #3a4c59;
+    textarea, input, select {
+      width: 100%; background: #090d11; border: 1px solid var(--line); color: var(--text);
+      border-radius: 12px; padding: 12px; font-size: 14px; outline: none; transition: border-color 0.2s;
     }
+    textarea:focus, input:focus, select:focus { border-color: var(--accent); }
 
-    .btn.primary {
-      background: var(--accent);
-      border-color: var(--accent);
-      color: #04130d;
+    .log-item {
+      padding: 14px; border-radius: 12px; border: 1px solid var(--line);
+      background: rgba(9, 13, 17, 0.65); display: grid; gap: 6px; font-size: 13px;
     }
-
-    .btn.primary:hover {
-      background: var(--accent-hover);
-      border-color: var(--accent-hover);
-    }
-
-    .btn.ghost {
-      background: transparent;
-    }
-
-    .btn.danger {
-      color: #fca5a5;
-      border-color: rgba(239, 68, 68, 0.3);
-      background: rgba(239, 68, 68, 0.08);
-    }
-
-    /* Stats */
-    .grid-3 {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
-      gap: 14px;
-    }
-
-    .stat-card {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      padding: 18px;
-      display: grid;
-      gap: 6px;
-    }
-
-    .stat-card span {
-      font-size: 13px;
-      color: var(--muted);
-    }
-
-    .stat-card b {
-      font-size: 28px;
-      font-weight: 800;
-    }
-
-    /* Forms & Lists */
-    label {
-      display: grid;
-      gap: 6px;
-      font-size: 13px;
-      color: var(--muted);
-    }
-
-    input, select, textarea {
-      width: 100%;
-      background: var(--bg);
-      border: 1px solid var(--border);
-      color: var(--text);
-      border-radius: 10px;
-      padding: 11px 12px;
-      font-size: 14px;
-      outline: none;
-    }
-
-    input:focus, select:focus, textarea:focus {
-      border-color: var(--accent);
-    }
-
-    .list-item {
-      background: var(--surface-2);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 16px;
-      display: grid;
-      gap: 8px;
-    }
-
-    .list-item.done {
-      opacity: 0.55;
-    }
-
-    .muted {
-      color: var(--muted);
-      font-size: 13px;
-      line-height: 1.45;
-    }
-
-    .toast {
-      position: fixed;
-      right: 20px;
-      bottom: 20px;
-      background: var(--surface-2);
-      border: 1px solid var(--accent);
-      color: var(--text);
-      padding: 12px 16px;
-      border-radius: 10px;
-      font-size: 13px;
-      font-weight: 600;
-      opacity: 0;
-      pointer-events: none;
-      transform: translateY(8px);
-      transition: 0.2s;
-      z-index: 50;
-    }
-
-    .toast.show {
-      opacity: 1;
-      transform: translateY(0);
-    }
+    .tag { font-size: 11px; color: var(--accent-2); font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; }
+    audio { width: 100%; height: 36px; border-radius: 8px; }
 
     @media (max-width: 780px) {
-      body {
-        grid-template-columns: 1fr;
-      }
-      .sidebar {
-        border-right: none;
-        border-bottom: 1px solid var(--border);
-        padding: 14px 16px;
-        gap: 12px;
-      }
-      .nav {
-        flex-direction: row;
-        overflow-x: auto;
-      }
-      .nav button {
-        white-space: nowrap;
-        padding: 8px 12px;
-      }
-      .sidebar-footer {
-        display: none;
-      }
-      .topbar, .content {
-        padding: 16px;
-      }
-      .prompt {
-        font-size: 17px;
-      }
+      body { grid-template-columns: 1fr; }
+      .rail { border-right: none; border-bottom: 1px solid var(--line); padding: 14px; gap: 12px; }
+      .nav { flex-direction: row; overflow-x: auto; }
+      .nav button { white-space: nowrap; }
+      .wrap { padding: 16px; }
     }
   </style>
 </head>
 <body>
-  <aside class="sidebar">
-    <div class="brand"><span class="brand-dot"></span>BandShift</div>
-    <nav class="nav" id="nav">
-      <button type="button" class="active" data-tab="drill">Тренажёр</button>
-      <button type="button" data-tab="progress">Прогресс</button>
-      <button type="button" data-tab="mistakes">Типичные ошибки</button>
-      <button type="button" data-tab="custom">Свои карточки</button>
+  <aside class="rail">
+    <div class="logo"><span class="pulse"></span>BandShift</div>
+    <nav class="nav" id="railNav">
+      <button type="button" class="active" data-view="practice">Практика</button>
+      <button type="button" data-view="voice">Голос и разбор</button>
+      <button type="button" data-view="journal">Журнал ошибок</button>
     </nav>
-    <div class="sidebar-footer">
-      <span>Режим: Active Recall</span>
-      <span>Сохранение: локально в браузере</span>
-    </div>
   </aside>
 
-  <main class="main">
-    <header class="topbar">
-      <div class="page-title" id="pageTitle">Тренажёр</div>
-      <div class="top-stats">
-        <div class="pill">Серия: <b id="topStreak">0</b></div>
-        <div class="pill">Повторов: <b id="topReps">0</b></div>
-        <div class="pill">Карточка: <b id="topCounter">1 / 1</b></div>
+  <main class="wrap">
+    <header class="head">
+      <div class="tabs" id="trackTabs">
+        <button type="button" class="active" data-track="p1">Speaking P1</button>
+        <button type="button" data-track="p2">Speaking P2</button>
+        <button type="button" class="active" style="display:none"></button>
+        <button type="button" data-track="p3">Speaking P3</button>
+        <button type="button" data-track="t1">Task 1</button>
+        <button type="button" data-track="t2">Task 2</button>
+      </div>
+      <div class="chips">
+        <div class="chip">Задание: <b id="idxLabel">1/2</b></div>
+        <div class="chip">Записей: <b id="logCount">0</b></div>
       </div>
     </header>
 
-    <div class="content">
-      <!-- TAB: DRILL -->
-      <section id="tab-drill" class="view active">
-        <div class="row space">
-          <div class="seg" id="modeSwitch">
-            <button type="button" class="active" data-mode="speak">Speaking</button>
-            <button type="button" data-mode="read">Reading Trap</button>
-            <button type="button" data-mode="write">Writing Task 2</button>
-          </div>
-          <div class="row">
-            <button type="button" class="btn ghost" id="shuffleBtn">Перемешать</button>
-          </div>
+    <!-- PRACTICE -->
+    <section id="view-practice" class="view active">
+      <div class="card">
+        <span class="tag" id="trackTag">SPEAKING PART 1</span>
+        <div class="prompt" id="promptEl"></div>
+        <div class="hint" id="hintEl"></div>
+
+        <div class="row">
+          <button type="button" class="btn go" id="toggleAnalysisBtn">Разбор и структура</button>
+          <button type="button" class="btn" id="prevBtn">← Назад</button>
+          <button type="button" class="btn" id="nextBtn">Дальше →</button>
         </div>
 
-        <article class="card">
-          <div class="card-head">
-            <span class="tag" id="drillTag">SPEAKING</span>
-            <div class="timer" id="timer">07.0s</div>
-          </div>
-
-          <div class="prompt" id="promptText"></div>
-
-          <div class="answer-box" id="answerBox">
-            <div class="answer-target" id="targetText"></div>
-            <div class="answer-note" id="noteText"></div>
-          </div>
-
-          <div class="row">
-            <button type="button" class="btn primary" id="timerBtn">Старт таймера</button>
-            <button type="button" class="btn" id="revealBtn">Показать разбор</button>
-            <button type="button" class="btn" id="doneBtn">+1 в зачёт</button>
-            <button type="button" class="btn ghost" id="nextBtn">Следующая →</button>
-          </div>
-        </article>
-      </section>
-
-      <!-- TAB: PROGRESS -->
-      <section id="tab-progress" class="view">
-        <div class="grid-3">
-          <div class="stat-card"><span>Всего повторов</span><b id="stReps">0</b></div>
-          <div class="stat-card"><span>Текущая серия</span><b id="stStreak">0</b></div>
-          <div class="stat-card"><span>Своих карточек</span><b id="stCustom">0</b></div>
-        </div>
-
-        <div class="card">
-          <strong>Управление данными</strong>
-          <p class="muted">Сохрани резервную копию своих карточек и прогресса в JSON или загрузи готовую базу обратно.</p>
-          <div class="row">
-            <button type="button" class="btn primary" id="exportBtn">Экспорт JSON</button>
-            <button type="button" class="btn" id="importTriggerBtn">Импорт JSON</button>
-            <input type="file" id="importFile" accept=".json,application/json" style="display:none" />
-            <button type="button" class="btn danger" id="resetBtn">Сбросить прогресс</button>
+        <div class="drawer" id="analysisDrawer">
+          <div>
+            <div class="analysis" id="analysisBody"></div>
           </div>
         </div>
-      </section>
+      </div>
 
-      <!-- TAB: MISTAKES -->
-      <section id="tab-mistakes" class="view">
-        <div class="card">
-          <strong>Чек-лист типичных ошибок</strong>
-          <p class="muted">Отмечай пункты, которые уже перестал допускать на практике.</p>
-          <div id="mistakesList" style="display:grid; gap:10px;"></div>
+      <div class="card">
+        <span class="tag">ЧЕРНОВИК / ОТВЕТ</span>
+        <textarea id="draftInput" rows="4" placeholder="Напиши короткий ответ или тезисы (для Task 1 / Task 2 / Part 2)..."></textarea>
+        <div class="row">
+          <button type="button" class="btn go" id="checkDraftBtn">Проверить текст и сохранить в журнал</button>
         </div>
-      </section>
+      </div>
+    </section>
 
-      <!-- TAB: CUSTOM CARDS -->
-      <section id="tab-custom" class="view">
-        <div class="card">
-          <strong>Добавить свою карточку</strong>
-          <label>Режим
-            <select id="newMode">
-              <option value="speak">Speaking</option>
-              <option value="read">Reading Trap</option>
-              <option value="write">Writing Task 2</option>
-            </select>
-          </label>
-          <label>Задание / слабая фраза / абзац с ловушкой
-            <textarea id="newPrompt" rows="2" placeholder="Введите текст задания..."></textarea>
-          </label>
-          <label>Сильный ответ / правильный выбор
-            <textarea id="newTarget" rows="2" placeholder="Введите правильный ответ..."></textarea>
-          </label>
-          <label>Короткий разбор (необязательно)
-            <input id="newNote" placeholder="Почему именно так лучше?" />
-          </label>
-          <div class="row">
-            <button type="button" class="btn primary" id="addCardBtn">Сохранить карточку</button>
-          </div>
+    <!-- VOICE -->
+    <section id="view-voice" class="view">
+      <div class="card">
+        <span class="tag">МИКРОФОН + САМОПРОВЕРКА</span>
+        <div class="prompt" id="voicePrompt"></div>
+        <div class="row">
+          <button type="button" class="btn go" id="recBtn">Записать голос</button>
+          <button type="button" class="btn" id="stopRecBtn" disabled>Стоп</button>
+          <button type="button" class="btn" id="voiceNextBtn">Следующий вопрос</button>
         </div>
+        <audio id="player" controls></audio>
+        <textarea id="transcriptBox" rows="3" placeholder="Сюда попадёт распознанная речь (или вставь сам, если браузер не даёт STT)..."></textarea>
+        <div class="row">
+          <button type="button" class="btn go" id="analyzeSpeechBtn">Разобрать речь и записать огрехи</button>
+        </div>
+        <div class="analysis" id="speechReport" style="display:none;"></div>
+      </div>
+    </section>
 
-        <div class="card">
-          <strong>Мои сохранённые карточки</strong>
-          <div id="customList" style="display:grid; gap:10px;"></div>
+    <!-- JOURNAL (только накопленные ошибки, без авто-списков снизу) -->
+    <section id="view-journal" class="view">
+      <div class="card">
+        <div class="head">
+          <span class="tag">НАКОПЛЕННЫЕ ОШИБКИ</span>
+          <button type="button" class="btn" id="clearJournalBtn">Очистить</button>
         </div>
-      </section>
-    </div>
+        <div id="journalList" style="display:grid; gap:10px;"></div>
+      </div>
+    </section>
   </main>
-
-  <div class="toast" id="toast"></div>
 
   <script>
     "use strict";
 
-    const BASE_CARDS = {
-      speak: [
-        { prompt: "Скажи вслух: «Я не уверен, что это сработает в долгосрок».", target: "I’m skeptical that this will hold up over the long haul.", note: "Плотная коллокация вместо базового 'not sure it will work long term'." },
-        { prompt: "Скажи вслух: «Главная проблема в том, что люди откладывают».", target: "The core issue is chronic procrastination rather than lack of skill.", note: "Контраст через rather than повышает связность ответа." },
-        { prompt: "Скажи вслух: «С другой стороны, это экономит кучу времени».", target: "On the flip side, it saves a considerable amount of time.", note: "Живая замена заезженным 'On the other hand' и 'a lot of'." },
-        { prompt: "Скажи вслух: «Честно говоря, это зависит от ситуации».", target: "To be fair, it really comes down to context.", note: "Естественная конструкция для рассуждений." },
-        { prompt: "Скажи вслух: «В большинстве случаев это даёт быстрый эффект».", target: "More often than not, it yields quick returns.", note: "Компактная и естественная идиоматичная связка." },
-        { prompt: "Скажи вслух: «Это звучит логично, но на практике иначе».", target: "That sounds plausible in theory, yet it plays out differently.", note: "Хороший контраст теории и реальности." },
-        { prompt: "Скажи вслух: «Я бы не сказал, что это прямо обязательно».", target: "I wouldn’t say it’s strictly necessary.", note: "Аккуратное смягчение позиции." },
-        { prompt: "Скажи вслух: «За последние годы многое изменилось».", target: "There’s been a noticeable shift over the past few years.", note: "Точнее и взрослее, чем 'things changed'." }
+    // Убираем случайный скрытый дубль кнопки
+    const trackTabsEl = document.getElementById("trackTabs");
+    [...trackTabsEl.children].forEach((el) => { if (!el.dataset.track) el.remove(); });
+
+    const BANK = {
+      p1: [
+        {
+          q: "Do you prefer mornings or evenings?",
+          hint: "Лёгкий старт: 2 предложения, без сложных терминов.",
+          strong: "I’m more of an evening person. I focus better when it’s quiet, though mornings are fine for simple tasks.",
+          checks: ["Не отвечай одним словом (Yes/Evenings).", "Добавь 1 короткую причину."]
+        },
+        {
+          q: "How often do you listen to music?",
+          hint: "Скажи частоту и контекст.",
+          strong: "Almost every day—usually while working out or editing on my computer.",
+          checks: ["Используй живую частоту (almost every day / on and off)."]
+        }
       ],
-      read: [
-        { prompt: "Текст: «Early trials showed modest gains, though later cohorts plateaued.» Утверждение: метод доказал высокую эффективность для всех групп.", target: "FALSE — в тексте скромные результаты и плато, а не универсальный успех.", note: "Ловушка на абсолютизации ('всех', 'высокую')." },
-        { prompt: "Текст: «Funding doubled in 2024; staffing figures were omitted.» Утверждение: число сотрудников выросло вдвое.", target: "NOT GIVEN — данных о штате нет, подмена метрики.", note: "Бюджет не равен количеству людей." },
-        { prompt: "Текст: «Few artisans still practice hand-weaving commercially.» Утверждение: ручное ткачество полностью исчезло.", target: "FALSE — 'few' означает «немногие», а не «ноль».", note: "Всегда проверяй квантификаторы." },
-        { prompt: "Текст: «The report sparked debate among urban planners.» Утверждение: градостроители единогласно поддержали проект.", target: "FALSE — дебаты означают разногласия.", note: "Прямое противоречие факту." },
-        { prompt: "Текст: «Researchers noted correlation, not causation.» Утверждение: доказано, что фактор A вызывает B.", target: "FALSE — корреляция не доказывает причину.", note: "Частая академическая ловушка." },
-        { prompt: "Текст: «Archive access requires prior clearance.» Утверждение: доступ в архив стоит дорого.", target: "NOT GIVEN — про стоимость в тексте ничего нет.", note: "Не додумывай информацию вне абзаца." }
+      p2: [
+        {
+          q: "Describe a skill you want to get better at. (1–2 min)",
+          hint: "Что за навык, как учишься сейчас, зачем он нужен.",
+          strong: "Structure: What it is → Current routine → Why it matters → Expected result.",
+          checks: ["Держи связки: right now, what helps most, in the long run."]
+        },
+        {
+          q: "Describe a place where you like to think.",
+          hint: "Локация, атмосфера, что там делаешь.",
+          strong: "Structure: Place & vibe → Sound/lighting → Why ideas click there.",
+          checks: ["Не застревай на описании стен — свяжи с эмоцией."]
+        }
       ],
-      write: [
-        { prompt: "Улучши предложение: «Many people think technology is bad for kids.»", target: "A growing number of critics argue that excessive screen time adversely affects children’s development.", note: "Убираем общие 'many people' и 'bad', добавляем конкретику." },
-        { prompt: "Улучши предложение: «This problem is very big and we must fix it.»", target: "This pressing issue warrants immediate policy intervention.", note: "Академическая формулировка без разговорных упрощений." },
-        { prompt: "Улучши предложение: «Remote work has good and bad sides.»", target: "Remote work presents clear trade-offs between autonomy and team cohesion.", note: "Точное слово trade-offs вместо 'good and bad sides'." },
-        { prompt: "Улучши предложение: «Governments should spend more money on health.»", target: "Public authorities should prioritize healthcare funding over short-term subsidies.", note: "Сравнение приоритетов усиливает аргументацию." },
-        { prompt: "Улучши предложение: «People don’t read books anymore.»", target: "Print readership has declined markedly amid shorter digital formats.", note: "Конкретная тенденция вместо категоричного 'anymore'." },
-        { prompt: "Улучши предложение: «In conclusion, I think we need balance.»", target: "Ultimately, a sustainable outcome depends on striking a pragmatic balance.", note: "Плотный финал без лишней воды." }
+      p3: [
+        {
+          q: "Is it better to learn practical skills early or focus on theory first?",
+          hint: "Дай позицию и пример из жизни.",
+          strong: "Practical skills first for momentum, then theory to fix blind spots.",
+          checks: ["Избегай крайностей ('always/never') — покажи баланс."]
+        },
+        {
+          q: "Do short videos change how people pay attention?",
+          hint: "Плюс/минус + вывод.",
+          strong: "Yes, people filter faster, so hooks matter more, though deep focus still pays off.",
+          checks: ["Сравни 'before vs now' одной фразой."]
+        }
+      ],
+      t1: [
+        {
+          q: "Line graph: online vs print newspaper readers (2015–2025).",
+          hint: "Overview = главный тренд без цифр.",
+          strong: "Overall, digital readership rose sharply while print declined, overtaking it around 2020.",
+          checks: ["В Overview нет точных процентов/дат — только направление.", "Сравни две линии между собой."]
+        },
+        {
+          q: "Table: average weekly hours spent on study, work, and leisure in 3 cities.",
+          hint: "Выдели максимум и главный контраст.",
+          strong: "City A topped total hours, whereas City C allocated the largest share to leisure.",
+          checks: ["Группируй по трендам, а не перечисляй каждую ячейку."]
+        }
+      ],
+      t2: [
+        {
+          q: "Some people think AI tools make students lazy; others say they speed up learning. Discuss both views.",
+          hint: "2 стороны + твоя позиция в конце вступления.",
+          strong: "Thesis: While over-reliance harms memory, structured AI drills accelerate feedback.",
+          checks: ["Каждый абзац = 1 мысль + пример.", "Вывод повторяет тезис другими словами."]
+        },
+        {
+          q: "Should schools teach financial basics instead of advanced electives?",
+          hint: "Сравни пользу для жизни и узкий интерес.",
+          strong: "Core budgeting helps everyone, so it deserves a mandatory slot alongside electives.",
+          checks: ["Не уходи в 'agree/disagree', если просят взвесить обе стороны."]
+        }
       ]
     };
 
-    const MISTAKES = [
-      { id: "m1", tag: "Reading", title: "Абсолютные слова (all, always, only, never)", fix: "Если в вопросе категоричное слово, а в тексте мягкое (most, some, often) — часто это FALSE." },
-      { id: "m2", tag: "Writing", title: "Повтор простых слов (good, bad, big, problem)", fix: "Заменяй на trade-offs, adversely affect, pressing issue, viable solution." },
-      { id: "m3", tag: "Speaking", title: "Однообразные связки (and, but, because)", fix: "Чередуй с that being said, more often than not, rather than." },
-      { id: "m4", tag: "Reading", title: "Путаница между FALSE и NOT GIVEN", fix: "FALSE прямо противоречит тексту. NOT GIVEN — данных вообще нет." }
-    ];
-
-    const STORE_KEY = "bandshift_emerald_v1";
-    const DEFAULT_STATE = {
-      reps: 0,
-      streak: 0,
-      fixedMistakes: [],
-      customCards: { speak: [], read: [], write: [] }
-    };
-
-    function loadState() {
+    const KEY = "bandshift_studio_v1";
+    const state = (() => {
       try {
-        const raw = localStorage.getItem(STORE_KEY);
-        if (!raw) return structuredClone(DEFAULT_STATE);
-        const parsed = JSON.parse(raw);
-        return {
-          reps: Number(parsed.reps) || 0,
-          streak: Number(parsed.streak) || 0,
-          fixedMistakes: Array.isArray(parsed.fixedMistakes) ? parsed.fixedMistakes : [],
-          customCards: {
-            speak: Array.isArray(parsed.customCards?.speak) ? parsed.customCards.speak : [],
-            read: Array.isArray(parsed.customCards?.read) ? parsed.customCards.read : [],
-            write: Array.isArray(parsed.customCards?.write) ? parsed.customCards.write : []
-          }
-        };
-      } catch {
-        return structuredClone(DEFAULT_STATE);
-      }
-    }
+        const d = JSON.parse(localStorage.getItem(KEY) || "{}");
+        return { logs: Array.isArray(d.logs) ? d.logs : [] };
+      } catch { return { logs: [] }; }
+    })();
 
-    let state = loadState();
-    let mode = "speak";
-    let idx = 0;
-    let timerId = null;
-    let timeLeft = 7.0;
-    let isRunning = false;
-    let decks = { speak: [], read: [], write: [] };
-
+    let track = "p1", idx = 0, voiceIdx = 0;
     const $ = (id) => document.getElementById(id);
 
-    function showToast(msg) {
-      const el = $("toast");
-      el.textContent = msg;
-      el.classList.add("show");
-      clearTimeout(showToast._t);
-      showToast._t = setTimeout(() => el.classList.remove("show"), 2200);
-    }
-
-    function saveState() {
-      localStorage.setItem(STORE_KEY, JSON.stringify(state));
-    }
-
-    function rebuildDecks() {
-      decks.speak = [...BASE_CARDS.speak, ...state.customCards.speak];
-      decks.read = [...BASE_CARDS.read, ...state.customCards.read];
-      decks.write = [...BASE_CARDS.write, ...state.customCards.write];
-    }
-
-    function stopTimer() {
-      if (timerId !== null) {
-        clearInterval(timerId);
-        timerId = null;
-      }
-      isRunning = false;
-      $("timerBtn").textContent = "Старт таймера";
-    }
-
-    function updateStatsUI() {
-      const customCount = state.customCards.speak.length + state.customCards.read.length + state.customCards.write.length;
-      $("topReps").textContent = state.reps;
-      $("topStreak").textContent = state.streak;
-      $("stReps").textContent = state.reps;
-      $("stStreak").textContent = state.streak;
-      $("stCustom").textContent = customCount;
-    }
-
-    function renderCard() {
-      stopTimer();
-      const pool = decks[mode];
-      if (!pool.length) return;
-      if (idx >= pool.length) idx = 0;
-
-      const item = pool[idx];
-      timeLeft = mode === "speak" ? 7.0 : 9.0;
-      $("timer").textContent = timeLeft.toFixed(1) + "s";
-      $("timer").classList.remove("low");
-      $("topCounter").textContent = `${idx + 1} / ${pool.length}`;
-      $("drillTag").textContent = mode === "speak" ? "SPEAKING" : mode === "read" ? "READING TRAP" : "WRITING TASK 2";
-      $("promptText").textContent = item.prompt;
-      $("targetText").textContent = item.target;
-      $("noteText").textContent = item.note || "";
-      $("answerBox").classList.remove("open");
-      $("revealBtn").textContent = "Показать разбор";
-    }
-
-    function toggleReveal(forceOpen) {
-      const box = $("answerBox");
-      const open = typeof forceOpen === "boolean" ? forceOpen : !box.classList.contains("open");
-      box.classList.toggle("open", open);
-      $("revealBtn").textContent = open ? "Скрыть разбор" : "Показать разбор";
-    }
-
-    // Navigation
-    const titles = {
-      drill: "Тренажёр",
-      progress: "Прогресс",
-      mistakes: "Типичные ошибки",
-      custom: "Свои карточки"
+    const save = () => {
+      localStorage.setItem(KEY, JSON.stringify(state));
+      $("logCount").textContent = state.logs.length;
     };
 
-    document.querySelectorAll("#nav button").forEach((btn) => {
-      btn.addEventListener("click", () => {
-        const tab = btn.dataset.tab;
-        document.querySelectorAll("#nav button").forEach((b) => b.classList.remove("active"));
+    const renderTrack = () => {
+      const list = BANK[track];
+      const item = list[idx % list.length];
+      $("trackTag").textContent = trackTabsEl.querySelector(`[data-track="${track}"]`).textContent.toUpperCase();
+      $("idxLabel").textContent = `${(idx % list.length) + 1}/${list.length}`;
+      $("promptEl").textContent = item.q;
+      $("hintEl").textContent = item.hint;
+      $("analysisBody").innerHTML = `
+        <div><b>Сильный ориентир:</b> ${item.strong}</div>
+        <div><b>На что смотреть:</b> ${item.checks.join(" ")}</div>
+      `;
+      $("analysisDrawer").classList.remove("open");
+      $("voicePrompt").textContent = item.q;
+    };
+
+    document.querySelectorAll("#railNav button").forEach((b) => {
+      b.onclick = () => {
+        document.querySelectorAll("#railNav button").forEach((x) => x.classList.remove("active"));
         document.querySelectorAll(".view").forEach((v) => v.classList.remove("active"));
-        btn.classList.add("active");
-        $("tab-" + tab).classList.add("active");
-        $("pageTitle").textContent = titles[tab];
-        stopTimer();
-      });
-    });
-
-    // Mode switch
-    document.querySelectorAll("#modeSwitch button").forEach((btn) => {
-      btn.addEventListener("click", () => {
-        document.querySelectorAll("#modeSwitch button").forEach((b) => b.classList.remove("active"));
-        btn.classList.add("active");
-        mode = btn.dataset.mode;
-        idx = 0;
-        renderCard();
-      });
-    });
-
-    // Timer button (Start / Pause)
-    $("timerBtn").addEventListener("click", () => {
-      if (isRunning) {
-        stopTimer();
-        return;
-      }
-      if (timeLeft <= 0) {
-        timeLeft = mode === "speak" ? 7.0 : 9.0;
-        $("timer").classList.remove("low");
-      }
-      isRunning = true;
-      $("timerBtn").textContent = "Пауза";
-      const startTime = performance.now();
-      const initialLeft = timeLeft;
-
-      timerId = setInterval(() => {
-        const elapsed = (performance.now() - startTime) / 1000;
-        timeLeft = Math.max(0, initialLeft - elapsed);
-        $("timer").textContent = timeLeft.toFixed(1) + "s";
-        if (timeLeft <= 2.5) $("timer").classList.add("low");
-        if (timeLeft <= 0) {
-          stopTimer();
-          toggleReveal(true);
-        }
-      }, 50);
-    });
-
-    $("revealBtn").addEventListener("click", () => toggleReveal());
-
-    $("doneBtn").addEventListener("click", () => {
-      state.reps += 1;
-      state.streak += 1;
-      saveState();
-      updateStatsUI();
-      idx += 1;
-      renderCard();
-      showToast("Засчитано (+1)");
-    });
-
-    $("nextBtn").addEventListener("click", () => {
-      idx += 1;
-      renderCard();
-    });
-
-    $("shuffleBtn").addEventListener("click", () => {
-      const pool = decks[mode];
-      for (let i = pool.length - 1; i > 0; i--) {
-        const j = Math.floor(Math.random() * (i + 1));
-        [pool[i], pool[j]] = [pool[j], pool[i]];
-      }
-      idx = 0;
-      renderCard();
-      showToast("Колода перемешана");
-    });
-
-    // Mistakes list
-    function renderMistakes() {
-      const list = $("mistakesList");
-      list.innerHTML = "";
-      MISTAKES.forEach((m) => {
-        const done = state.fixedMistakes.includes(m.id);
-        const item = document.createElement("div");
-        item.className = "list-item" + (done ? " done" : "");
-        item.innerHTML = `
-          <div class="row space">
-            <span class="tag">${m.tag}</span>
-            <button type="button" class="btn ${done ? "primary" : ""}" style="padding:6px 12px;font-size:12px;">
-              ${done ? "Отработано ✓" : "Отметить"}
-            </button>
-          </div>
-          <strong>${m.title}</strong>
-          <span class="muted">${m.fix}</span>
-        `;
-        item.querySelector("button").addEventListener("click", () => {
-          state.fixedMistakes = done
-            ? state.fixedMistakes.filter((id) => id !== m.id)
-            : [...state.fixedMistakes, m.id];
-          saveState();
-          renderMistakes();
-        });
-        list.appendChild(item);
-      });
-    }
-
-    // Custom cards
-    function renderCustomList() {
-      const box = $("customList");
-      box.innerHTML = "";
-      const all = [];
-      ["speak", "read", "write"].forEach((m) => {
-        state.customCards[m].forEach((c, i) => all.push({ m, i, ...c }));
-      });
-      if (!all.length) {
-        box.innerHTML = '<div class="muted">Пока нет ни одной своей карточки.</div>';
-        return;
-      }
-      all.forEach((c) => {
-        const el = document.createElement("div");
-        el.className = "list-item";
-        const label = c.m === "speak" ? "Speaking" : c.m === "read" ? "Reading" : "Writing";
-        el.innerHTML = `
-          <div class="row space">
-            <span class="tag">${label}</span>
-            <button type="button" class="btn danger" style="padding:5px 10px;font-size:12px;">Удалить</button>
-          </div>
-          <strong></strong>
-          <span class="muted"></span>
-        `;
-        el.querySelector("strong").textContent = c.prompt;
-        el.querySelector(".muted").textContent = c.target;
-        el.querySelector("button").addEventListener("click", () => {
-          state.customCards[c.m].splice(c.i, 1);
-          saveState();
-          rebuildDecks();
-          updateStatsUI();
-          renderCustomList();
-          if (mode === c.m) renderCard();
-          showToast("Карточка удалена");
-        });
-        box.appendChild(el);
-      });
-    }
-
-    $("addCardBtn").addEventListener("click", () => {
-      const m = $("newMode").value;
-      const prompt = $("newPrompt").value.trim();
-      const target = $("newTarget").value.trim();
-      const note = $("newNote").value.trim() || "Пользовательская карточка.";
-
-      if (!prompt || !target) {
-        showToast("Заполни задание и ответ");
-        return;
-      }
-      state.customCards[m].push({ prompt, target, note });
-      saveState();
-      rebuildDecks();
-      updateStatsUI();
-      renderCustomList();
-      if (mode === m) renderCard();
-      $("newPrompt").value = "";
-      $("newTarget").value = "";
-      $("newNote").value = "";
-      showToast("Карточка сохранена");
-    });
-
-    // Export / Import / Reset
-    $("exportBtn").addEventListener("click", () => {
-      const blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement("a");
-      a.href = url;
-      a.download = "bandshift-backup.json";
-      document.body.appendChild(a);
-      a.click();
-      a.remove();
-      URL.revokeObjectURL(url);
-      showToast("JSON скачан");
-    });
-
-    $("importTriggerBtn").addEventListener("click", () => $("importFile").click());
-
-    $("importFile").addEventListener("change", (e) => {
-      const file = e.target.files?.[0];
-      if (!file) return;
-      const reader = new FileReader();
-      reader.onload = () => {
-        try {
-          const parsed = JSON.parse(String(reader.result));
-          state = {
-            reps: Number(parsed.reps) || 0,
-            streak: Number(parsed.streak) || 0,
-            fixedMistakes: Array.isArray(parsed.fixedMistakes) ? parsed.fixedMistakes : [],
-            customCards: {
-              speak: Array.isArray(parsed.customCards?.speak) ? parsed.customCards.speak : [],
-              read: Array.isArray(parsed.customCards?.read) ? parsed.customCards.read : [],
-              write: Array.isArray(parsed.customCards?.write) ? parsed.customCards.write : []
-            }
-          };
-          saveState();
-          rebuildDecks();
-          updateStatsUI();
-          renderMistakes();
-          renderCustomList();
-          idx = 0;
-          renderCard();
-          showToast("Данные импортированы");
-        } catch {
-          showToast("Ошибка: некорректный JSON");
-        }
+        b.classList.add("active");
+        $("view-" + b.dataset.view).classList.add("active");
+        if (b.dataset.view === "journal") renderJournal();
       };
-      reader.readAsText(file);
-      e.target.value = "";
     });
 
-    $("resetBtn").addEventListener("click", () => {
-      if (!confirm("Сбросить счётчики повторов и серии?")) return;
-      state.reps = 0;
-      state.streak = 0;
-      state.fixedMistakes = [];
-      saveState();
-      updateStatsUI();
-      renderMistakes();
-      showToast("Прогресс сброшен");
+    trackTabsEl.querySelectorAll("button").forEach((b) => {
+      b.onclick = () => {
+        trackTabsEl.querySelectorAll("button").forEach((x) => x.classList.remove("active"));
+        b.classList.add("active");
+        track = b.dataset.track;
+        idx = 0;
+        renderTrack();
+      };
     });
 
-    // Init
-    rebuildDecks();
-    updateStatsUI();
-    renderCard();
-    renderMistakes();
-    renderCustomList();
+    $("toggleAnalysisBtn").onclick = () => $("analysisDrawer").classList.toggle("open");
+    $("prevBtn").onclick = () => { idx = (idx - 1 + BANK[track].length) % BANK[track].length; renderTrack(); };
+    $("nextBtn").onclick = () => { idx = (idx + 1) % BANK[track].length; renderTrack(); };
+
+    const addLog = (source, text, issues) => {
+      state.logs.unshift({ source, text, issues, at: new Date().toLocaleTimeString().slice(0, 5) });
+      save();
+    };
+
+    const detectIssues = (txt) => {
+      const issues = [];
+      const low = txt.toLowerCase();
+      if (/\b(very good|very bad|a lot of|things|stuff)\b/.test(low)) issues.push("Базовые слова (very good/bad, a lot of, things) — замени на точные.");
+      if (/\b(um+|uh+|like|basically|actually)\b/.test(low) && txt.split(/\s+/).length < 25) issues.push("Частые слова-заполнители при коротком ответе.");
+      if (/\bi am agree\b|\bmore better\b|\b peoples?\b/.test(low)) issues.push("Грамматика: проверь agree / comparatives / countable nouns.");
+      if (!issues.length) issues.push("Явных шаблонных огрехов не найдено — проверь логику и связки.");
+      return issues;
+    };
+
+    $("checkDraftBtn").onclick = () => {
+      const txt = $("draftInput").value.trim();
+      if (!txt) return;
+      const issues = detectIssues(txt);
+      addLog(track.toUpperCase(), txt, issues);
+      $("analysisBody").innerHTML = `<b>Разбор черновика:</b> ${issues.join(" ")}`;
+      $("analysisDrawer").classList.add("open");
+    };
+
+    // Microphone + optional SpeechRecognition
+    let mediaRecorder = null, chunks = [], recog = null;
+    const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+
+    $("recBtn").onclick = async () => {
+      try {
+        const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+        chunks = [];
+        mediaRecorder = new MediaRecorder(stream);
+        mediaRecorder.ondataavailable = (e) => chunks.push(e.data);
+        mediaRecorder.onstop = () => {
+          const blob = new Blob(chunks, { type: "audio/webm" });
+          $("player").src = URL.createObjectURL(blob);
+          stream.getTracks().forEach((t) => t.stop());
+        };
+        mediaRecorder.start();
+
+        if (SpeechRec) {
+          recog = new SpeechRec();
+          recog.lang = "en-US";
+          recog.interimResults = true;
+          recog.onresult = (e) => {
+            const out = [...e.results].map((r) => r[0].transcript).join(" ");
+            $("transcriptBox").value = out;
+          };
+          recog.start();
+        }
+        $("recBtn").classList.add("rec");
+        $("recBtn").textContent = "Идёт запись...";
+        $("stopRecBtn").disabled = false;
+      } catch {
+        alert("Доступ к микрофону не выдан — можно вставить текст вручную.");
+      }
+    };
+
+    $("stopRecBtn").onclick = () => {
+      if (mediaRecorder && mediaRecorder.state !== "inactive") mediaRecorder.stop();
+      if (recog) { try { recog.stop(); } catch {} }
+      $("recBtn").classList.remove("rec");
+      $("recBtn").textContent = "Записать голос";
+      $("stopRecBtn").disabled = true;
+    };
+
+    $("voiceNextBtn").onclick = () => {
+      const pool = [...BANK.p1, ...BANK.p2, ...BANK.p3];
+      voiceIdx = (voiceIdx + 1) % pool.length;
+      $("voicePrompt").textContent = pool[voiceIdx].q;
+      $("speechReport").style.display = "none";
+    };
+
+    $("analyzeSpeechBtn").onclick = () => {
+      const txt = $("transcriptBox").value.trim();
+      if (!txt) return;
+      const issues = detectIssues(txt);
+      addLog("VOICE", txt, issues);
+      const rep = $("speechReport");
+      rep.style.display = "grid";
+      rep.innerHTML = `<b>Разбор речи:</b> ${issues.join(" ")}`;
+    };
+
+    const renderJournal = () => {
+      const box = $("journalList");
+      if (!state.logs.length) {
+        box.innerHTML = '<div class="hint">Пока пусто. Ошибки появятся только после твоих проверок или записей.</div>';
+        return;
+      }
+      box.innerHTML = state.logs.map((l) => `
+        <div class="log-item">
+          <div class="tag">${l.source} · ${l.at}</div>
+          <div>${l.text}</div>
+          <div class="hint">${l.issues.join(" ")}</div>
+        </div>
+      `).join("");
+    };
+
+    $("clearJournalBtn").onclick = () => { state.logs = []; save(); renderJournal(); };
+
+    save();
+    renderTrack();
   </script>
 </body>
 </html>
