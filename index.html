@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>BandShift — All-in-One</title>
+  <title>BandShift — Studio</title>
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23101a20'/%3E%3Cpath d='M18 42V22h14c6 0 10 3.5 10 8.5 0 4.2-2.7 7-6.8 8l7.3 11.5h-9.2l-6-10.2H26V42h-8zm8-17v7.5h5.8c2.6 0 4.2-1.3 4.2-3.7 0-2.5-1.6-3.8-4.2-3.8H26z' fill='%2334d399'/%3E%3C/svg%3E" />
   <style>
     :root {
@@ -25,7 +25,7 @@
       display: flex; flex-direction: column; gap: 18px; position: sticky; top: 0; height: 100vh;
     }
     .brand { display: flex; align-items: center; gap: 10px; padding: 0 8px; font-weight: 800; font-size: 18px; }
-    .brand svg { width: 26px; height: 26px; }
+    .brand svg { width: 26px; height: 26px; flex: 0 0 auto; }
     .nav { display: flex; flex-direction: column; gap: 4px; }
     .nav button {
       all: unset; cursor: pointer; padding: 10px 12px; border-radius: 10px;
@@ -33,7 +33,7 @@
     }
     .nav button:hover { color: var(--text); background: rgba(255,255,255,0.04); transform: translateX(3px); }
     .nav button.active { color: var(--text); background: linear-gradient(90deg, rgba(52,211,153,0.16), rgba(34,211,238,0.05)); border: 1px solid var(--glow); }
-    .main { padding: 24px 28px; max-width: 1000px; width: 100%; display: grid; gap: 16px; align-content: start; }
+    .main { padding: 24px 28px; max-width: 1020px; width: 100%; display: grid; gap: 16px; align-content: start; min-width: 0; }
     .top { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
     .seg { display: flex; gap: 4px; padding: 4px; border-radius: 12px; background: var(--surface); border: 1px solid var(--line); flex-wrap: wrap; }
     .seg button { all: unset; cursor: pointer; padding: 7px 12px; border-radius: 8px; font-size: 13px; font-weight: 600; color: var(--muted); }
@@ -45,11 +45,11 @@
     .view { display: none; }
     .view.active { display: grid; gap: 14px; animation: rise 0.25s var(--ease); }
     @keyframes rise { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
-    .card { background: linear-gradient(180deg, rgba(19,28,35,0.78), rgba(13,19,24,0.96)); border: 1px solid var(--line); border-radius: 18px; padding: 22px; display: grid; gap: 14px; }
+    .card { background: linear-gradient(180deg, rgba(19,28,35,0.78), rgba(13,19,24,0.96)); border: 1px solid var(--line); border-radius: 18px; padding: 22px; display: grid; gap: 14px; min-width: 0; }
     .tag { font-size: 11px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: var(--accent); background: rgba(52,211,153,0.12); border: 1px solid rgba(52,211,153,0.25); padding: 4px 10px; border-radius: 999px; width: fit-content; }
-    .prompt { font-size: 20px; line-height: 1.42; font-weight: 650; }
-    .ru { font-size: 13px; color: var(--cyan); background: rgba(34,211,238,0.08); border: 1px solid rgba(34,211,238,0.2); padding: 9px 12px; border-radius: 10px; }
-    .muted { color: var(--muted); font-size: 14px; line-height: 1.5; }
+    .prompt { font-size: 20px; line-height: 1.42; font-weight: 650; overflow-wrap: anywhere; }
+    .ru { font-size: 13px; color: var(--cyan); background: rgba(34,211,238,0.08); border: 1px solid rgba(34,211,238,0.2); padding: 9px 12px; border-radius: 10px; overflow-wrap: anywhere; }
+    .muted { color: var(--muted); font-size: 14px; line-height: 1.5; overflow-wrap: anywhere; }
     .row { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
     .btn { cursor: pointer; border: 1px solid var(--line); background: var(--surface-2); color: var(--text); padding: 9px 14px; border-radius: 11px; font-size: 13px; font-weight: 600; transition: 0.16s var(--ease); }
     .btn:hover:not(:disabled) { transform: translateY(-1px); border-color: rgba(255,255,255,0.22); }
@@ -59,7 +59,7 @@
     .drawer { display: grid; grid-template-rows: 0fr; transition: grid-template-rows 0.28s var(--ease); }
     .drawer.open { grid-template-rows: 1fr; }
     .drawer > div { overflow: hidden; }
-    .box { margin-top: 4px; padding: 14px; border-radius: 12px; background: #080c10; border: 1px solid var(--glow); display: grid; gap: 8px; font-size: 14px; line-height: 1.55; }
+    .box { margin-top: 4px; padding: 14px; border-radius: 12px; background: #080c10; border: 1px solid var(--glow); display: grid; gap: 8px; font-size: 14px; line-height: 1.55; overflow-wrap: anywhere; }
     textarea, input, select { width: 100%; background: #080c10; border: 1px solid var(--line); color: var(--text); border-radius: 12px; padding: 11px 12px; font-size: 14px; outline: none; }
     textarea:focus, input:focus, select:focus { border-color: var(--accent); }
     .meter { display: grid; grid-template-columns: 1fr auto; gap: 12px; align-items: center; padding: 12px 14px; border-radius: 12px; background: #080c10; border: 1px solid var(--line); }
@@ -69,8 +69,14 @@
     .deck.ready { display: flex; }
     .track { flex: 1; height: 6px; border-radius: 999px; background: var(--surface-2); overflow: hidden; cursor: pointer; }
     .fill { height: 100%; width: 0%; background: linear-gradient(90deg, var(--accent), var(--cyan)); }
-    .item { padding: 13px; border-radius: 12px; background: #080c10; border: 1px solid var(--line); display: grid; gap: 6px; font-size: 13px; }
+    .item { padding: 13px; border-radius: 12px; background: #080c10; border: 1px solid var(--line); display: grid; gap: 6px; font-size: 13px; overflow-wrap: anywhere; }
     .vocab-row { grid-template-columns: 1fr auto; align-items: center; }
+    .tbl-wrap { display: none; overflow: auto; border: 1px solid var(--line); border-radius: 12px; background: #080c10; }
+    .tbl-wrap.show { display: block; }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    th, td { padding: 10px 12px; border-bottom: 1px solid var(--line); text-align: left; }
+    th { color: var(--muted); font-weight: 600; background: rgba(19,28,35,0.65); }
+    tr:last-child td { border-bottom: none; }
     @media (max-width: 820px) {
       body { grid-template-columns: 1fr; }
       .rail { position: static; height: auto; border-right: none; border-bottom: 1px solid var(--line); padding: 12px; }
@@ -111,10 +117,13 @@
       <article class="card">
         <div class="top">
           <span class="tag" id="spTag">PART 1</span>
-          <select id="langSelect" style="width:auto;padding:6px 10px;font-size:12px;">
-            <option value="en-US">EN-US</option>
-            <option value="en-GB">EN-GB</option>
-          </select>
+          <div class="row">
+            <span class="pill">3x круг: <b id="spReps">0/3</b></span>
+            <select id="langSelect" style="width:auto;padding:6px 10px;font-size:12px;">
+              <option value="en-US">EN-US</option>
+              <option value="en-GB">EN-GB</option>
+            </select>
+          </div>
         </div>
         <div class="prompt" id="spPrompt"></div>
         <div class="ru" id="spRu"></div>
@@ -125,6 +134,7 @@
         <div class="row">
           <button type="button" class="btn primary" id="recBtn">Записать</button>
           <button type="button" class="btn" id="stopBtn" disabled>Стоп</button>
+          <button type="button" class="btn" id="speakSampleBtn">Озвучить</button>
           <button type="button" class="btn" id="spGuideBtn">Пример</button>
           <button type="button" class="btn" id="spPrev">←</button>
           <button type="button" class="btn" id="spNext">→</button>
@@ -193,16 +203,22 @@
             <span class="pill">Не выучил: <b id="vUnlearned">0</b></span>
           </div>
         </div>
-        <div class="row">
-          <input id="vSearch" placeholder="Поиск..." style="flex:1;min-width:180px;" />
-          <select id="vFilter" style="width:auto;padding:10px 12px;">
-            <option value="all">Все</option>
-            <option value="unlearned">Не выучил</option>
-            <option value="learned">Выучил</option>
-          </select>
+        <div class="row" id="vTabs">
+          <button type="button" class="btn primary" data-vt="all">Все</button>
+          <button type="button" class="btn" data-vt="learned">Таблица выученных</button>
+          <button type="button" class="btn" data-vt="unlearned">Не выучил</button>
         </div>
-        <div id="vocabList" style="display:grid;gap:8px;max-height:500px;overflow:auto;"></div>
-        <div class="row">
+        <div class="row" id="vSearchRow">
+          <input id="vSearch" placeholder="Поиск слова..." style="flex:1;min-width:180px;" />
+        </div>
+        <div id="vocabList" style="display:grid;gap:8px;max-height:480px;overflow:auto;"></div>
+        <div class="tbl-wrap" id="vocabTableWrap">
+          <table>
+            <thead><tr><th>#</th><th>Слово</th><th>Статус</th><th>Действие</th></tr></thead>
+            <tbody id="vocabLearnedBody"></tbody>
+          </table>
+        </div>
+        <div class="row" id="vPager">
           <button type="button" class="btn" id="vPrev">← 100</button>
           <span class="muted" id="vPage">1–100 / 3000</span>
           <button type="button" class="btn primary" id="vNext">100 →</button>
@@ -213,15 +229,27 @@
     <section id="view-rules" class="view">
       <article class="card">
         <div class="top">
-          <span class="tag">БАЗОВЫЕ ПРАВИЛА</span>
+          <span class="tag">ПРАВИЛА И УРОВНИ</span>
           <div class="row" id="rTabs">
             <button type="button" class="btn primary" data-r="all">Все</button>
             <button type="button" class="btn" data-r="be">is/are/was/were</button>
-            <button type="button" class="btn" data-r="order">Порядок слов</button>
-            <button type="button" class="btn" data-r="verbs">Формы глаголов</button>
+            <button type="button" class="btn" data-r="order">Порядок и артикли</button>
+            <button type="button" class="btn" data-r="verbs">Глаголы и связки</button>
           </div>
         </div>
         <div id="rulesList" style="display:grid;gap:10px;"></div>
+        <div class="tbl-wrap show">
+          <table>
+            <thead><tr><th>Уровень</th><th>CEFR</th><th>IELTS</th><th>Что умеешь</th></tr></thead>
+            <tbody>
+              <tr><td>Старт</td><td>Pre-A1</td><td>~2.0–3.0</td><td>Простые фразы с подсказкой</td></tr>
+              <tr><td>База</td><td>A1–A2</td><td>~3.5–4.5</td><td>Ответы про себя, is/are/was/were с правками</td></tr>
+              <tr><td>Рабочий</td><td>B1</td><td>~5.0–5.5</td><td>Держишь диалог, меньше провалов в словах</td></tr>
+              <tr><td>Уверенный</td><td>B2</td><td>~6.0–6.5</td><td>Связки, уступки, стабильный Task 1/2</td></tr>
+              <tr><td>Сильный</td><td>C1</td><td>~7.0–8.0</td><td>Точная лексика, минимум ловушек</td></tr>
+            </tbody>
+          </table>
+        </div>
       </article>
     </section>
 
@@ -258,10 +286,10 @@
   <script>
     "use strict";
     const $ = (id) => document.getElementById(id);
-    const STORE = "bandshift_all_v1";
+    const STORE = "bandshift_studio_v3";
     const today = () => new Date().toISOString().slice(0, 10);
+    const esc = (s) => String(s ?? "").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
 
-    // 1) Tasks (30 each)
     const SP_SEEDS = [
       ["Do you drink enough water every day?", "Пьёшь достаточно воды?", "I drink water daily.", "I drink enough water every day."],
       ["Do you prefer mornings or evenings?", "Утро или вечер?", "I like evenings.", "I prefer evenings because I focus better."],
@@ -285,12 +313,11 @@
     ];
     const make30 = (seeds, kind) => Array.from({ length: 30 }, (_, i) => {
       const s = seeds[i % seeds.length], r = Math.floor(i / seeds.length) + 1;
-      if (kind === "sp") return { part: i < 12 ? "Part 1" : i < 22 ? "Part 2" : "Part 3", q: r === 1 ? s[0] : `${s[0]} (Short example.)`, ru: s[1], simple: s[2], clean: s[3] };
-      return { q: r === 1 ? s[0] : `${s[0]} (2 main points.)`, ru: s[1], plan: `Intro → Overview: ${s[2]} → Short comparison.` };
+      if (kind === "sp") return { id: "sp" + i, part: i < 12 ? "Part 1" : i < 22 ? "Part 2" : "Part 3", q: r === 1 ? s[0] : `${s[0]} (Short example.)`, ru: s[1], simple: s[2], clean: s[3] };
+      return { id: kind + i, q: r === 1 ? s[0] : `${s[0]} (2 main points.)`, ru: s[1], plan: `Intro → Overview: ${s[2]} → Short comparison.` };
     });
     const SP30 = make30(SP_SEEDS, "sp"), T1_30 = make30(T1_SEEDS, "t1"), T2_30 = make30(T2_SEEDS, "t2");
 
-    // 2) Vocab (3000 unique)
     const CORE = ["the","be","to","of","and","a","in","that","have","i","it","for","not","on","with","he","as","you","do","at","this","but","his","by","from","they","we","say","her","she","or","an","will","my","one","all","would","there","their","what","so","up","out","if","about","who","get","which","go","me","when","make","can","like","time","no","just","him","know","take","people","into","year","your","good","some","could","them","see","other","than","then","now","look","only","come","its","over","think","also","back","after","use","two","how","our","work","first","well","way","even","new","want","because","any","these","give","day","most","us"];
     const ROOTS = ["act","adapt","align","analyze","apply","argue","assess","balance","benefit","build","check","claim","clear","combine","compare","confirm","connect","control","convert","correct","create","debate","decide","define","deliver","depend","design","detect","draft","drive","edit","effect","effort","enable","engage","enhance","ensure","estimate","evaluate","expand","export","expose","factor","feature","filter","focus","format","frame","function","generate","grant","handle","identify","impact","improve","index","infer","input","insert","inspect","intend","invest","issue","joint","judge","label","launch","layer","limit","link","logic","maintain","manage","match","measure","mention","method","model","monitor","motive","native","neglect","network","norm","note","obtain","occur","option","order","origin","output","pace","pair","panel","pattern","peak","perform","permit","phase","phrase","plan","plot","policy","portion","predict","prefer","prepare","press","prevent","priority","process","produce","profile","progress","project","promote","proof","propose","protect","prove","publish","purpose","pursue","quote","range","rank","ratio","react","reason","recall","record","recover","refer","reflect","refuse","region","reject","relate","release","rely","remain","remark","remote","remove","repair","repeat","replace","reply","require","research","resolve","resource","respond","result","retain","reveal","review","revise","reward","risk","role","route","rule","sample","scale","scan","scope","score","script","search","section","secure","select","sense","series","server","session","settle","shift","signal","similar","simple","single","skill","slice","solve","source","space","span","speed","split","stable","stage","state","status","steady","step","store","strain","stream","stress","strict","structure","style","submit","succeed","summary","supply","survey","switch","target","task","team","tend","term","test","theme","theory","topic","total","trace","track","trade","train","transfer","trend","trial","trigger","trust","update","upload","upside","urban","urge","usage","valid","value","vary","verify","version","view","volume","wage","warn","waste","weight","worth","yield","zone"];
     const SUF = ["","s","ed","ing","er","tion","ment","ity","al","ive","ly","less","ful","able"];
@@ -302,17 +329,18 @@
     for (const p of PRE) for (const r of ROOTS) pushW(p + r);
     for (let n = 1; VOCAB.length < 3000; n++) pushW("term" + n);
 
-    // 3) Rules
     const RULES = [
       { c: "be", t: "is — настоящее (he / she / it / 1)", d: "Факт сейчас или состояние. Не ставим перед обычным глаголом.", e: "It is easy. / She is home." },
-      { c: "be", t: "are — настоящее (you / we / they / много)", d: "То же, что is, но для множественного числа и you.", e: "We are ready. / People are busy." },
-      { c: "be", t: "was — прошлое (I / he / she / it / 1)", d: "Был/была в прошлом. Для I тоже was.", e: "I was tired yesterday." },
-      { c: "be", t: "were — прошлое (you / we / they / много)", d: "Были в прошлом для множественного числа.", e: "They were late." },
-      { c: "order", t: "Кто → Действие → Что → Место → Время", d: "Жёсткий скелет предложения.", e: "I edited the clip at home last night." },
-      { c: "verbs", t: "like/enjoy + -ing; want/need + to", d: "Привычка — -ing; цель — to + глагол.", e: "I like drinking water. / I want to start." }
+      { c: "be", t: "are — настоящее (you / we / they / много)", d: "Множественное число и you в настоящем.", e: "We are ready. / People are busy." },
+      { c: "be", t: "was — прошлое (I / he / she / it / 1)", d: "Прошлое для единственного числа и I.", e: "I was tired yesterday." },
+      { c: "be", t: "were — прошлое (you / we / they / много)", d: "Прошлое для множественного числа и you.", e: "They were late." },
+      { c: "order", t: "Порядок слов (SVOMPT)", d: "Кто → Действие → Что → Как → Где → Когда.", e: "I edited the clip cleanly at home last night." },
+      { c: "order", t: "Артикли и few/little", d: "a/an — первое упоминание; the — конкретное; few/little — не хватает.", e: "Few try; a few drills fix it." },
+      { c: "verbs", t: "like/enjoy + -ing; want/need + to", d: "Привычка — -ing; цель — to + глагол.", e: "I like drinking water. / I want to start." },
+      { c: "verbs", t: "although vs despite", d: "После although — фраза с глаголом; после despite — -ing или объект.", e: "Although it lagged, I won. / Despite lagging, I won." },
+      { c: "verbs", t: "Present Perfect vs Past Simple", d: "Точное время/вчера — Past Simple; опыт/связь с сейчас — Present Perfect.", e: "I finished yesterday. / I have edited 20 clips." }
     ];
 
-    // State
     const state = (() => {
       try {
         const d = JSON.parse(localStorage.getItem(STORE) || "{}");
@@ -320,9 +348,10 @@
           streak: Number(d.streak) || 0, lastDay: d.lastDay || "",
           logs: Array.isArray(d.logs) ? d.logs.slice(0, 120) : [],
           vocab: d.vocab && typeof d.vocab === "object" ? d.vocab : {},
+          repsMap: d.repsMap && typeof d.repsMap === "object" ? d.repsMap : {},
           ai: { provider: d.ai?.provider || "gemini", key: d.ai?.key || "" }
         };
-      } catch { return { streak: 0, lastDay: "", logs: [], vocab: {}, ai: { provider: "gemini", key: "" } }; }
+      } catch { return { streak: 0, lastDay: "", logs: [], vocab: {}, repsMap: {}, ai: { provider: "gemini", key: "" } }; }
     })();
     if (state.lastDay && state.lastDay !== today()) {
       if ((new Date(today() + "T00:00:00") - new Date(state.lastDay + "T00:00:00")) / 86400000 > 1) state.streak = 0;
@@ -349,7 +378,7 @@
     }
     function renderRep(el, r, ai = "") {
       el.style.display = "grid";
-      el.innerHTML = `<div><b>Вариант:</b> ${r.out.replace(/</g,"&lt;")}</div><div class="muted">${r.notes.join(" ")} · Слов: ${r.w}</div>${ai ? `<div style="color:var(--cyan);white-space:pre-line;">${ai.replace(/</g,"&lt;")}</div>` : ""}`;
+      el.innerHTML = `<div><b>Вариант:</b> ${esc(r.out)}</div><div class="muted">${esc(r.notes.join(" "))} · Слов: ${r.w}</div>${ai ? `<div style="color:var(--cyan);white-space:pre-line;">${esc(ai)}</div>` : ""}`;
     }
     async function askAi(text, sec, el) {
       const clean = text.trim(); if (!clean) return;
@@ -372,8 +401,7 @@
       } catch { renderRep(el, base, "Ошибка AI-запроса."); }
     }
 
-    // Navigation & Views
-    let view = "speaking", spFilter = "all", spIdx = 0, t1Idx = 0, t2Idx = 0, vPage = 0, rCat = "all";
+    let view = "speaking", spFilter = "all", spIdx = 0, t1Idx = 0, t2Idx = 0, vPage = 0, vTab = "all", rCat = "all";
     const spPool = () => spFilter === "all" ? SP30 : SP30.filter((x) => x.part === ({ p1: "Part 1", p2: "Part 2", p3: "Part 3" })[spFilter]);
 
     function renderSubTabs() {
@@ -383,13 +411,14 @@
           const b = document.createElement("button"); b.type = "button"; b.textContent = l; if (spFilter === k) b.classList.add("active");
           b.onclick = () => { spFilter = k; spIdx = 0; renderSubTabs(); renderSp(); }; box.appendChild(b);
         });
-      } else box.innerHTML = `<span style="padding:7px 12px;font-size:13px;font-weight:600;color:var(--accent);">${view.toUpperCase()}</span>`;
+      } else box.innerHTML = `<span style="padding:7px 12px;font-size:13px;font-weight:600;color:var(--accent);">${esc(view.toUpperCase())}</span>`;
     }
     function renderSp() {
       const p = spPool(), item = p[spIdx % p.length];
       $("spTag").textContent = item.part.toUpperCase(); $("spPrompt").textContent = item.q; $("spRu").textContent = item.ru;
       $("posVal").textContent = `${(spIdx % p.length) + 1}/${p.length}`;
-      $("spGuideBody").innerHTML = `<div><b>Проще:</b> ${item.simple}</div><div><b>Норм:</b> ${item.clean}</div>`;
+      $("spReps").textContent = `${Math.min(3, Number(state.repsMap[item.id] || 0))}/3`;
+      $("spGuideBody").innerHTML = `<div><b>Проще:</b> ${esc(item.simple)}</div><div><b>Норм:</b> ${esc(item.clean)}</div>`;
       $("spGuideDrawer").classList.remove("open"); $("repSp").style.display = "none";
     }
     function renderT1() {
@@ -400,27 +429,45 @@
       const item = T2_30[t2Idx % 30]; $("t2Prompt").textContent = item.q; $("t2Ru").textContent = item.ru; $("posVal").textContent = `${(t2Idx % 30) + 1}/30`;
       $("t2GuideBody").textContent = item.plan; $("t2GuideDrawer").classList.remove("open"); $("repT2").style.display = "none";
     }
+
+    function paintLearnedTable() {
+      const wordsArr = Object.keys(state.vocab).filter((w) => state.vocab[w] === "learned");
+      $("vocabLearnedBody").innerHTML = wordsArr.length
+        ? wordsArr.map((w, i) => `<tr><td>${i + 1}</td><td><b>${esc(w)}</b></td><td style="color:var(--accent);">Выучил</td><td><button type="button" class="btn" style="padding:4px 9px;font-size:12px;" data-undo="${encodeURIComponent(w)}">Вернуть</button></td></tr>`).join("")
+        : `<tr><td colspan="4" class="muted">Пока пусто — жми «Выучил» у слов.</td></tr>`;
+      $("vocabLearnedBody").querySelectorAll("[data-undo]").forEach((b) => (b.onclick = () => { state.vocab[decodeURIComponent(b.dataset.undo)] = "unlearned"; save(); renderVocab(); }));
+    }
+
     function renderVocab() {
-      const q = ($("vSearch").value || "").trim().toLowerCase(), f = $("vFilter").value;
       let l = 0, u = 0;
       for (const w of VOCAB) { if (state.vocab[w] === "learned") l++; else if (state.vocab[w] === "unlearned") u++; }
       $("vLearned").textContent = l; $("vUnlearned").textContent = u;
-      const arr = VOCAB.filter((w) => (!q || w.includes(q)) && (f === "all" || (f === "learned" ? state.vocab[w] === "learned" : state.vocab[w] !== "learned")));
+
+      const isTable = vTab === "learned";
+      $("vocabTableWrap").classList.toggle("show", isTable);
+      $("vocabList").style.display = isTable ? "none" : "grid";
+      $("vSearchRow").style.display = isTable ? "none" : "flex";
+      $("vPager").style.display = isTable ? "none" : "flex";
+      if (isTable) { paintLearnedTable(); return; }
+
+      const q = ($("vSearch").value || "").trim().toLowerCase();
+      const arr = VOCAB.filter((w) => (!q || w.includes(q)) && (vTab === "all" || state.vocab[w] !== "learned"));
       const maxP = Math.max(0, Math.ceil(arr.length / 100) - 1); if (vPage > maxP) vPage = maxP;
       const slice = arr.slice(vPage * 100, vPage * 100 + 100);
       $("vPage").textContent = `${arr.length ? vPage * 100 + 1 : 0}–${Math.min(arr.length, vPage * 100 + 100)} / ${arr.length}`;
       $("vocabList").innerHTML = slice.map((w, i) => {
         const st = state.vocab[w] || "none";
-        return `<div class="item vocab-row"><div><b>${vPage * 100 + i + 1}. ${w}</b> <span class="muted">· ${st === "learned" ? "Выучил" : st === "unlearned" ? "Не выучил" : "Новое"}</span></div><div class="row"><button type="button" class="btn primary" style="padding:5px 10px;font-size:12px;" data-w="${w}" data-s="learned">Выучил</button><button type="button" class="btn" style="padding:5px 10px;font-size:12px;" data-w="${w}" data-s="unlearned">Не выучил</button></div></div>`;
+        return `<div class="item vocab-row"><div><b>${vPage * 100 + i + 1}. ${esc(w)}</b> <span class="muted">· ${st === "learned" ? "Выучил" : st === "unlearned" ? "Не выучил" : "Новое"}</span></div><div class="row"><button type="button" class="btn ${st === "learned" ? "primary" : ""}" style="padding:5px 10px;font-size:12px;" data-w="${encodeURIComponent(w)}" data-s="learned">Выучил</button><button type="button" class="btn ${st === "unlearned" ? "rec" : ""}" style="padding:5px 10px;font-size:12px;" data-w="${encodeURIComponent(w)}" data-s="unlearned">Не выучил</button></div></div>`;
       }).join("") || '<div class="muted">Пусто.</div>';
-      $("vocabList").querySelectorAll("button[data-w]").forEach((b) => (b.onclick = () => { state.vocab[b.dataset.w] = b.dataset.s; save(); renderVocab(); }));
+      $("vocabList").querySelectorAll("button[data-w]").forEach((b) => (b.onclick = () => { state.vocab[decodeURIComponent(b.dataset.w)] = b.dataset.s; save(); renderVocab(); }));
     }
+
     function renderRules() {
       const arr = rCat === "all" ? RULES : RULES.filter((r) => r.c === rCat);
-      $("rulesList").innerHTML = arr.map((r) => `<div class="item"><b>${r.t}</b><div class="muted">${r.d}</div><div style="color:var(--cyan);">Пример: ${r.e}</div></div>`).join("");
+      $("rulesList").innerHTML = arr.map((r) => `<div class="item"><b>${esc(r.t)}</b><div class="muted">${esc(r.d)}</div><div style="color:var(--cyan);">Пример: ${esc(r.e)}</div></div>`).join("");
     }
     function renderJournal() {
-      $("journalList").innerHTML = state.logs.length ? state.logs.map((x) => `<div class="item"><div class="top"><span class="tag">${x.type}</span><span class="muted">${x.at}</span></div><div>${x.text.replace(/</g,"&lt;")}</div><div class="muted">${(x.note || "").replace(/</g,"&lt;")}</div></div>`).join("") : '<div class="muted">Пока пусто.</div>';
+      $("journalList").innerHTML = state.logs.length ? state.logs.map((x) => `<div class="item"><div class="top"><span class="tag">${esc(x.type)}</span><span class="muted">${esc(x.at)}</span></div><div>${esc(x.text)}</div><div class="muted">${esc(x.note || "")}</div></div>`).join("") : '<div class="muted">Пока пусто.</div>';
     }
 
     document.querySelectorAll("#railNav button").forEach((b) => (b.onclick = () => {
@@ -432,17 +479,20 @@
       if (view === "vocab") renderVocab(); if (view === "rules") renderRules(); if (view === "journal") renderJournal();
     }));
 
-    // Mic + Deck
+    // Mic + Dark Deck + Memory cleanup
     const bars = Array.from({ length: 24 }, () => { const el = document.createElement("div"); el.className = "bar"; $("bars").appendChild(el); return el; });
-    const audio = new Audio(); let rec = null, chunks = [], recog = null, ctx = null, raf = null, t0 = 0;
+    const audio = new Audio(); let audioUrl = "", rec = null, chunks = [], recog = null, ctx = null, raf = null, t0 = 0;
     const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+
     $("recBtn").onclick = async () => {
       try {
         const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
         chunks = []; rec = new MediaRecorder(stream);
         rec.ondataavailable = (e) => e.data.size && chunks.push(e.data);
         rec.onstop = () => {
-          audio.src = URL.createObjectURL(new Blob(chunks, { type: rec.mimeType || "audio/webm" }));
+          if (audioUrl) URL.revokeObjectURL(audioUrl);
+          audioUrl = URL.createObjectURL(new Blob(chunks, { type: rec.mimeType || "audio/webm" }));
+          audio.src = audioUrl;
           $("deck").classList.add("ready"); stream.getTracks().forEach((t) => t.stop());
           if (ctx) { ctx.close().catch(() => {}); ctx = null; } cancelAnimationFrame(raf);
           bars.forEach((b) => (b.style.height = "6px")); $("recStatus").textContent = "Готово";
@@ -457,16 +507,30 @@
       } catch { $("recStatus").textContent = "Нет доступа"; }
     };
     $("stopBtn").onclick = () => { if (rec && rec.state !== "inactive") rec.stop(); if (recog) { try { recog.stop(); } catch {} recog = null; } $("recBtn").disabled = false; $("recBtn").classList.remove("rec"); $("stopBtn").disabled = true; };
+    $("speakSampleBtn").onclick = () => {
+      if (!("speechSynthesis" in window)) return;
+      const item = spPool()[spIdx % spPool().length];
+      const u = new SpeechSynthesisUtterance(item.clean);
+      u.lang = $("langSelect").value;
+      window.speechSynthesis.cancel();
+      window.speechSynthesis.speak(u);
+    };
     $("playBtn").onclick = () => { if (!audio.src) return; if (audio.paused) { audio.play(); $("playBtn").textContent = "❚❚"; } else { audio.pause(); $("playBtn").textContent = "▶"; } };
     $("trackBar").onclick = (e) => { if (!audio.duration) return; const r = e.currentTarget.getBoundingClientRect(); audio.currentTime = ((e.clientX - r.left) / r.width) * audio.duration; $("trackFill").style.width = `${(audio.currentTime / audio.duration) * 100}%`; };
     audio.ontimeupdate = () => { if (audio.duration) { $("trackFill").style.width = `${(audio.currentTime / audio.duration) * 100}%`; $("deckTime").textContent = `${String(Math.floor(audio.currentTime / 60)).padStart(2,"0")}:${String(Math.floor(audio.currentTime % 60)).padStart(2,"0")}`; } };
     audio.onended = () => ($("playBtn").textContent = "▶");
 
-    const commit = (sec, t, el) => { const c = t.trim(); if (!c) return; const r = fixText(c); touchStreak(); state.logs.unshift({ type: sec, text: c, note: r.notes.join(" "), at: new Date().toLocaleTimeString().slice(0,5) }); save(); renderRep(el, r); };
+    const commit = (sec, t, el, spItemId = "") => {
+      const c = t.trim(); if (!c) return;
+      const r = fixText(c); touchStreak();
+      if (spItemId) { state.repsMap[spItemId] = Math.min(3, Number(state.repsMap[spItemId] || 0) + 1); renderSp(); }
+      state.logs.unshift({ type: sec, text: c, note: r.notes.join(" "), at: new Date().toLocaleTimeString().slice(0,5) });
+      save(); renderRep(el, r);
+    };
     $("spGuideBtn").onclick = () => $("spGuideDrawer").classList.toggle("open");
     $("spPrev").onclick = () => { spIdx = (spIdx - 1 + spPool().length) % spPool().length; renderSp(); };
     $("spNext").onclick = () => { spIdx = (spIdx + 1) % spPool().length; renderSp(); };
-    $("chkSp").onclick = () => commit("SPEAKING", $("spArea").value, $("repSp"));
+    $("chkSp").onclick = () => commit("SPEAKING", $("spArea").value, $("repSp"), spPool()[spIdx % spPool().length].id);
     $("aiSp").onclick = () => askAi($("spArea").value, "Speaking", $("repSp"));
 
     $("t1GuideBtn").onclick = () => $("t1GuideDrawer").classList.toggle("open");
@@ -483,13 +547,14 @@
     $("chkT2").onclick = () => commit("TASK 2", $("t2Area").value, $("repT2"));
     $("aiT2").onclick = () => askAi($("t2Area").value, "Task 2", $("repT2"));
 
-    $("vSearch").oninput = $("vFilter").onchange = () => { vPage = 0; renderVocab(); };
+    $("vSearch").oninput = () => { vPage = 0; renderVocab(); };
+    document.querySelectorAll("#vTabs button").forEach((b) => (b.onclick = () => { vTab = b.dataset.vt; vPage = 0; document.querySelectorAll("#vTabs button").forEach((x) => x.classList.toggle("primary", x === b)); renderVocab(); }));
     $("vPrev").onclick = () => { vPage = Math.max(0, vPage - 1); renderVocab(); };
     $("vNext").onclick = () => { vPage++; renderVocab(); };
     document.querySelectorAll("#rTabs button").forEach((b) => (b.onclick = () => { rCat = b.dataset.r; document.querySelectorAll("#rTabs button").forEach((x) => x.classList.toggle("primary", x === b)); renderRules(); }));
 
     $("clrLogs").onclick = () => { state.logs = []; save(); renderJournal(); };
-    $("expBtn").onclick = () => { const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([JSON.stringify(state, null, 2)], { type: "application/json" })); a.download = "bandshift-backup.json"; a.click(); };
+    $("expBtn").onclick = () => { const url = URL.createObjectURL(new Blob([JSON.stringify(state, null, 2)], { type: "application/json" })); const a = document.createElement("a"); a.href = url; a.download = "bandshift-backup.json"; a.click(); setTimeout(() => URL.revokeObjectURL(url), 1000); };
     $("aiProvider").value = state.ai.provider; $("aiKey").value = state.ai.key;
     $("aiStatus").textContent = state.ai.key ? "Ключ сохранён." : "Локальный режим.";
     $("saveAi").onclick = () => { state.ai = { provider: $("aiProvider").value, key: $("aiKey").value.trim() }; save(); $("aiStatus").textContent = "Сохранено."; };
